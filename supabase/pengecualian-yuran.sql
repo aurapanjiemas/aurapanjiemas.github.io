@@ -19,6 +19,25 @@ create table if not exists ape.baucar (
 alter table ape.baucar enable row level security;
 revoke all on ape.baucar from public, anon, authenticated;
 
+-- Nombor baucar yang ditempah awal untuk orang tertentu (baucar bercetak). Nama diisi terus di Supabase, bukan dalam repo ini.
+-- Selepas mengisi: alter table ape.baucar alter column id restart with <nombor terakhir + 1>;
+create table if not exists ape.baucar_tempah (
+  nombor integer primary key check (nombor > 0),
+  tahun integer not null,
+  nama text not null,
+  jawatan text not null
+);
+alter table ape.baucar_tempah enable row level security;
+revoke all on ape.baucar_tempah from public, anon, authenticated;
+
+-- Kunci padanan nama: abaikan huruf besar, tanda baca, bin/binti dan ejaan Mohamad/Muhammad/Mohd.
+create or replace function ape.kunci_nama(t text) returns text
+language sql immutable set search_path = '' as $$
+  select coalesce(string_agg(case when w in ('mohamad', 'mohammad', 'mohamed', 'muhamad', 'muhammad', 'muhd', 'md', 'mohd') then 'mohd' else w end, '' order by i), '')
+  from regexp_split_to_table(lower(t), '[^a-z]+') with ordinality x(w, i) where w not in ('', 'b', 'bin', 'binti', 'bt', 'bte')
+$$;
+revoke all on function ape.kunci_nama(text) from public, anon, authenticated;
+
 alter table ape.tunai add column if not exists baucar integer references ape.baucar(id);
 alter table ape.tunai drop constraint if exists tunai_kaedah_check;
 alter table ape.tunai drop constraint if exists tunai_rm_check;
@@ -66,8 +85,14 @@ begin
   foreach j in array item loop
     jumlah := jumlah + (info->'rates'->m.kategori->>(case when j = 'Pendaftaran' then 0 else 1 end))::int;
   end loop;
-  insert into ape.baucar (ahli, tahun, nilai, sebab, pelulus, tarikh, petugas)
-  values (m.id, n, jumlah, trim(b->>'sebab'), trim(b->>'pelulus'), lulus, auth.uid()) returning id into no_baucar;
+  -- Guna nombor yang sudah ditempah untuk nama ini, jika ada; jika tidak, nombor seterusnya.
+  select t.nombor into no_baucar from ape.baucar_tempah t
+   where t.tahun = n and m.kategori = 'Individu' and ape.kunci_nama(t.nama) = ape.kunci_nama(m.nama)
+     and not exists (select 1 from ape.baucar v where v.id = t.nombor)
+   order by t.nombor limit 1;
+  no_baucar := coalesce(no_baucar, nextval(pg_get_serial_sequence('ape.baucar', 'id'))::int);
+  insert into ape.baucar (id, ahli, tahun, nilai, sebab, pelulus, tarikh, petugas) overriding system value
+  values (no_baucar, m.id, n, jumlah, trim(b->>'sebab'), trim(b->>'pelulus'), lulus, auth.uid());
   insert into ape.tunai (ahli, tahun, jenis, rm, tarikh, petugas, kaedah, baucar)
   select m.id, n, x, 0, lulus, auth.uid(), 'Dikecualikan', no_baucar from unnest(item) x;
   if m.nombor is null and n = m.mula then
