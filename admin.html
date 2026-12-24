@@ -23,7 +23,7 @@ input,select{background:#fff;border:1px solid #b9ae91;border-radius:7px;padding:
 .kepala{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;margin-bottom:20px}
 #kad{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:28px}
 #kad div{background:#fffdf6;border:1px solid #d7c9aa;border-radius:12px;padding:16px}
-#kad b{display:block;font-size:32px;line-height:1.2;font-weight:600}#kad span{font-size:14px}#kad small{display:block;color:#54685f;font-size:13px}
+#kad b{display:block;font-size:32px;line-height:1.2;font-weight:600}#kad i{font:400 16px system-ui}#kad span{font-size:14px}#kad small{display:block;color:#54685f;font-size:13px}
 .tab{display:flex;gap:4px;border-bottom:1px solid #cdbf9e;margin-bottom:16px;overflow-x:auto}
 .tab button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;white-space:nowrap}
 .tab [aria-pressed=true]{border-color:#a56a12;font-weight:600}
@@ -159,7 +159,7 @@ function papar(){
   ['Yuran dikecualikan','RM'+jum(data.baucar,x=>x.nilai),data.baucar.length+' baucar'],
   ['Baki yuran','RM'+jum(a,x=>x.baki),a.filter(m=>m.baki>0).length+' orang'],
   ['Resit belum disemak',belum,data.resit.length+' resit diterima'],
-  ['Remaja tiada dokumen',tiada,'IC atau surat beranak wajib']
+  ['Remaja dengan dokumen',n('Remaja')-tiada+'<i> daripada '+n('Remaja')+'</i>',!n('Remaja')?'Belum ada remaja':tiada?tiada+' belum hantar IC atau surat beranak':'Semua sudah hantar']
  ].map(([t,v,k])=>'<div><span>'+t+'</span><b>'+v+'</b><small>'+esc(k)+'</small></div>').join('')
  senarai()
 }
