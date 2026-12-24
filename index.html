@@ -242,7 +242,7 @@ box.onsubmit=async e=>{
  }
  let d=await api(op,b)
  if(session!==token||!box.open)return
- if(op==='daftar'){show('Permohonan diterima','Rujukan <b>'+app(d)+'</b><p>Kod akses peribadi<br><code>'+d.kod+'</code></p>Simpan rujukan dan kod sekarang untuk Portal Ahli. Kod hanya dipaparkan sekali. Nombor APE dijana setelah yuran pendaftaran dan tahun pertama selesai.<p>'+fees.textContent+'</p><p id=muat></p><div id=bayaran></div>'+(b.tanggungan==='Ya'?'<button class=btn onclick="join(\'Remaja\')">Daftar Ahli Remaja →</button>':''));if(fail)muatNaik(d.dokumen,fail);tunjukBayaran(app(d),d.kod)}
+ if(op==='daftar'){show('Permohonan diterima','Rujukan <b>'+app(d)+'</b><p>Kod akses peribadi<br><code>'+d.kod+'</code></p>Simpan rujukan dan kod sekarang untuk Portal Ahli. Kod hanya dipaparkan sekali. Nombor APE dijana setelah yuran pendaftaran dan tahun pertama selesai.<p>'+fees.textContent+'</p><p id=muat></p><div id=bayaran></div>'+(b.tanggungan==='Ya'?'<p><b>Tanggungan anda belum didaftarkan.</b> Isi satu Borang Ahli Remaja bagi setiap anak atau tanggungan di bawah 18 tahun.</p><button class=btn onclick="join(\'Remaja\')">Daftar Ahli Remaja →</button>':''));if(fail)muatNaik(d.dokumen,fail);tunjukBayaran(app(d),d.kod)}
  else if(op==='semak'){show('Keahlian saya',status(d.m)+'<div id=bayaran></div>'+ledger(d,d.m));tunjukBayaran(b.id,b.kod)}
  else{admin(d,b.id)}
  }catch(x){err.textContent=x.message}finally{f.querySelector('button').disabled=false}
