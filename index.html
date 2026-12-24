@@ -107,7 +107,7 @@ async function join(c='Individu'){
  +field('ic','No. kad pengenalan','text','inputmode=numeric placeholder="000000-00-0000" oninput="tarikhIC(this)"')
  +field('lahir','Tarikh lahir','date')
  +(remaja?field('penjaga','Nama ibu, ayah atau penjaga yang telah mendaftar sebagai Ahli Individu. Permohonan tidak akan dipertimbangkan jika penjaga belum memohon menjadi Ahli Individu.'):'')
- +field('tel','No. telefon Malaysia (satu nombor bagi setiap ahli)','tel')
+ +field('tel',remaja?'No. telefon Malaysia (boleh guna nombor penjaga)':'No. telefon Malaysia (satu nombor bagi setiap Ahli Individu)','tel')
  +field('emel',remaja?'E-mel perhubungan (selain daripada e-mel MOE)':'E-mel perhubungan','email')
  +'<label>Alamat rumah<textarea required name=alamat rows=3 minlength=5 maxlength=300></textarea></label>'
  +'<label>Negeri<select required name=negeri><option value="">Pilih negeri</option>'+negeri.map(n=>'<option>'+n+'</option>').join('')+'</select></label>'
