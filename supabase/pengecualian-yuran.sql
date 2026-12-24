@@ -96,7 +96,7 @@ begin
   insert into ape.tunai (ahli, tahun, jenis, rm, tarikh, petugas, kaedah, baucar)
   select m.id, n, x, 0, lulus, auth.uid(), 'Dikecualikan', no_baucar from unnest(item) x;
   if m.nombor is null and n = m.mula then
-    update ape.tetapan set terakhir = terakhir + 1 returning terakhir into v;
+    update ape.tetapan set terakhir = terakhir + 1 where id returning terakhir into v;
     update ape.ahli set nombor = v where id = m.id;
   end if;
   return ape.proses('login', '{}');
