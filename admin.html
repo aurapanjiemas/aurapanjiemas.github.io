@@ -1,0 +1,204 @@
+<!doctype html><html lang="ms"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name=robots content="noindex,nofollow"><meta name=referrer content=no-referrer>
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://stvosxbkwmkinfauftjj.supabase.co; form-action 'none'; base-uri 'none'">
+<link rel=icon href="/logo.png"><title>Dashboard admin · Aura Panji Emas</title>
+<!-- Halaman ini untuk lihat sahaja dan tidak mengandungi data. Semua data datang daripada Supabase selepas log masuk,
+     dan fungsi pangkalan data (ape.proses, ape.butiran, ape.senarai_resit) menyemak akses di sebelah pelayan. -->
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f8f5ec;color:#132f26;font:16px/1.5 system-ui}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:#0f5a42}
+:focus-visible{outline:3px solid #b57a1e;outline-offset:2px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#09251e;color:#fff;padding:12px 4%}
+nav a{display:flex;align-items:center;gap:12px;color:#f3cd83;text-decoration:none;font:bold 22px Georgia}
+nav button{background:none;border:1px solid #ecca84;border-radius:7px;color:#ffda91;padding:9px 16px}
+main{padding:28px 4% 60px;max-width:1400px;margin:auto}
+h1{font:normal 36px/1.15 Georgia;margin:0 0 4px}h2{font:normal 24px/1.2 Georgia;margin:0 0 12px}h3{font:600 16px system-ui;margin:24px 0 8px}
+.nota{color:#54685f;font-size:14px;margin:0}
+.btn{background:#efc16c;color:#102b22;border:0;border-radius:7px;padding:12px 20px;font-weight:600}
+.btn2{background:#fff;border:1px solid #b9ae91;border-radius:7px;padding:9px 14px}
+#masuk{max-width:400px;margin:8vh auto;background:#fffdf6;border:1px solid #d7c9aa;border-radius:14px;padding:28px}
+label{display:block;font-size:14px;margin:14px 0}label input{display:block;width:100%;margin-top:5px}
+input,select{background:#fff;border:1px solid #b9ae91;border-radius:7px;padding:10px 12px;min-height:44px}
+#ralat,#amaran{color:#9b1c1c;font-weight:600}#ralat:empty,#amaran:empty{display:none}
+.kepala{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;margin-bottom:20px}
+#kad{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:28px}
+#kad div{background:#fffdf6;border:1px solid #d7c9aa;border-radius:12px;padding:16px}
+#kad b{display:block;font-size:32px;line-height:1.2;font-weight:600}#kad span{font-size:14px}#kad small{display:block;color:#54685f;font-size:13px}
+.tab{display:flex;gap:4px;border-bottom:1px solid #cdbf9e;margin-bottom:16px;overflow-x:auto}
+.tab button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;white-space:nowrap}
+.tab [aria-pressed=true]{border-color:#a56a12;font-weight:600}
+.tapis{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.tapis input{flex:1 1 240px}
+table{width:100%;border-collapse:collapse;background:#fffdf6;border:1px solid #d7c9aa}
+th{text-align:left;font-size:13px;color:#54685f;font-weight:600}th,td{padding:11px 14px;border-bottom:1px solid #e6dcc4;vertical-align:top}
+td.rm,th.rm{text-align:right;font-variant-numeric:tabular-nums}
+td button.nama{background:none;border:0;padding:0;text-align:left;font-weight:600;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.kosong{padding:28px;text-align:center;background:#fffdf6;border:1px solid #d7c9aa}
+.st{display:inline-block;font-size:13px;white-space:nowrap;border-radius:20px;padding:2px 10px;background:#ece5d2}
+.st.ok{background:#d9ecdf;color:#0d4a2c}.st.tunggu{background:#fbe6b8;color:#5d3c00}.st.kurang{background:#f8d9d3;color:#7d1a12}
+dialog{border:0;padding:24px;width:min(560px,100%);height:100dvh;max-height:none;max-width:none;margin:0 0 0 auto;background:#fffdf6;color:inherit;overflow-y:auto}
+dialog::backdrop{background:#061c17aa}.tutup{float:right;width:44px;height:44px;background:none;border:0;font-size:26px}
+dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0}dt{color:#54685f;font-size:14px}dd{margin:0;overflow-wrap:anywhere}
+dialog ul{list-style:none;margin:0;padding:0}dialog li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e6dcc4}
+@media(max-width:760px){
+ h1{font-size:30px}#kad{grid-template-columns:1fr 1fr;gap:10px}#kad div{padding:12px}#kad b{font-size:26px}
+ table,tbody,tr,td{display:block}table{border:0;background:none}thead{display:none}
+ tr{background:#fffdf6;border:1px solid #d7c9aa;border-radius:10px;padding:12px 14px;margin-bottom:10px}
+ td,td.rm{border:0;padding:3px 0;text-align:left}td[data-l]:before{content:attr(data-l) " · ";color:#54685f;font-size:14px}
+ .tapis select,.tapis button{flex:1 1 45%}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:10px}
+}
+</style>
+<nav><a href="/"><img src="/logo.png" alt="" width=44 height=44>APE</a><button id=keluar hidden>Log keluar</button></nav>
+<main>
+<form id=masuk><h1>Dashboard admin</h1><p class=nota>Guna akaun yang sama seperti Pentadbiran kelab.</p>
+<label>E-mel<input name=email type=email autocomplete=username required></label><label>Kata laluan<input name=password type=password autocomplete=current-password required></label>
+<p id=ralat role=alert></p><button class=btn>Log masuk</button></form>
+<div id=papan hidden>
+<div class=kepala><div><h1>Dashboard admin</h1><p class=nota id=masa></p></div><button class=btn2 id=muat>Muat semula data</button></div>
+<p id=amaran role=alert></p><div id=kad></div>
+<div class=tab><button data-t=ahli aria-pressed=true>Ahli dan permohonan</button><button data-t=bayaran aria-pressed=false>Bayaran</button><button data-t=resit aria-pressed=false>Resit</button></div>
+<div class=tapis><input id=cari type=search placeholder="Cari nama, nombor atau telefon" aria-label="Cari nama, nombor atau telefon">
+<select id=kategori aria-label=Kategori><option value="">Semua kategori</option><option>Individu</option><option>Remaja</option></select>
+<select id=status aria-label=Status><option value="">Semua status</option><option value=ahli>Berdaftar</option><option value=mohon>Menunggu bayaran</option><option value=resit>Resit belum disemak</option><option value=dok>Tiada dokumen</option></select>
+<button class=btn2 id=csv>Muat turun CSV</button></div>
+<div id=jadual></div>
+<p class=nota style="margin-top:20px">Dashboard ini untuk melihat data sahaja. Untuk membuka kutipan yuran atau mengesahkan bayaran, guna <a href="/">Pentadbiran kelab</a> di bahagian bawah laman utama.</p>
+</div></main>
+<dialog id=panel aria-label="Butiran ahli"></dialog>
+<script>
+const $=id=>document.getElementById(id),pelayan='https://stvosxbkwmkinfauftjj.supabase.co',kunci='sb_publishable_70twad3JAMuzurXyjvjRbw_Gliy8QL9'
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const pad=(p,n,l)=>p+String(n).padStart(l,'0'),mohon=m=>pad('MOHON',m.id,4),nombor=m=>m.nombor?pad('APE',m.nombor,5):mohon(m)
+const tarikh=x=>{const [y,b,h]=String(x).slice(0,10).split('-');return h+'/'+b+'/'+y}
+const masaKL=x=>new Date(x).toLocaleDateString('en-CA',{timeZone:'Asia/Kuala_Lumpur'})
+// Token hanya disimpan dalam memori: tutup atau muat semula halaman bermaksud log keluar.
+let token='',sesi=0,tamat,data=null,tab='ahli'
+
+async function hantar(laluan,badan,akses=token){
+ const r=await fetch(pelayan+laluan,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',apikey:kunci,...(akses&&{Authorization:'Bearer '+akses})},body:JSON.stringify(badan)})
+ if(!r.ok)throw Object.assign(Error('Permintaan gagal.'),{status:r.status})
+ return r.json()
+}
+const rpc=(nama,badan,akses)=>hantar('/rest/v1/rpc/'+nama,badan,akses)
+
+function keluar(sebab=''){
+ if(token)fetch(pelayan+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:kunci,Authorization:'Bearer '+token}}).catch(()=>{})
+ token='';data=null;sesi++;clearTimeout(tamat)
+ if($('panel').open)$('panel').close()
+ for(const id of ['kad','jadual','panel','masa','amaran'])$(id).textContent=''
+ $('cari').value=$('kategori').value=$('status').value=''
+ $('papan').hidden=$('keluar').hidden=true;$('masuk').hidden=false;$('ralat').textContent=sebab
+}
+
+$('masuk').onsubmit=async e=>{
+ e.preventDefault()
+ const f=e.target,b=f.querySelector('button'),s=sesi
+ b.disabled=true;$('ralat').textContent=''
+ try{
+  let a
+  try{a=await hantar('/auth/v1/token?grant_type=password',{email:f.email.value.trim(),password:f.password.value},'')}
+  catch(x){throw Error(x.status===400?'E-mel atau kata laluan salah.':'Log masuk gagal. Cuba sebentar lagi.')}
+  let d
+  try{d=await ambil(a.access_token)}catch(x){throw Error(x.status===400?'Akaun ini tiada akses admin, atau tempoh aksesnya sudah tamat.':'Data gagal dimuatkan. Cuba lagi.')}
+  if(s!==sesi)return
+  token=a.access_token;data=d;f.reset()
+  tamat=setTimeout(()=>keluar('Sesi tamat. Sila log masuk semula.'),(a.expires_in-30)*1000)
+  f.hidden=true;$('papan').hidden=$('keluar').hidden=false;papar()
+ }catch(x){$('ralat').textContent=x.message}finally{b.disabled=false}
+}
+
+async function ambil(akses){
+ const [p,resit]=await Promise.all([rpc('ape_portal',{op:'login',b:{}},akses),rpc('ape_senarai_resit',{b:{}},akses)])
+ const borang=new Map(),giliran=[...p.members]
+ // Butiran borang diambil satu demi satu ahli, 6 serentak.
+ await Promise.all(Array.from({length:6},async()=>{for(let m;m=giliran.shift();)borang.set(m.id,await rpc('ape_butiran',{b:{id:m.id}},akses))}))
+ const ahli=p.members.map(m=>{
+  const bayar=p.paid.filter(x=>x.ahli===m.id),akhir=Math.max(m.mula,p.year),[daftar,tahunan]=p.rates[m.kategori]
+  // Kiraan baki sama seperti ape.bayaran dalam pangkalan data.
+  const baki=(bayar.some(x=>x.jenis==='Pendaftaran'&&x.tahun===m.mula)?0:daftar)+tahunan*(akhir-m.mula+1-bayar.filter(x=>x.jenis==='Tahunan'&&x.tahun>=m.mula&&x.tahun<=akhir).length)
+  return {...m,bayar,baki,borang:borang.get(m.id),resit:resit.filter(x=>x.ahli===m.id)}
+ })
+ return {buka:p.open,rujukan:p.ref,bayar:p.paid,resit,ahli,ikut:new Map(ahli.map(m=>[m.id,m])),masa:new Date()}
+}
+
+$('muat').onclick=async e=>{
+ const b=e.target,s=sesi;b.disabled=true;$('amaran').textContent=''
+ try{const d=await ambil(token);if(s===sesi){data=d;papar()}}
+ catch(x){if(s===sesi){if(x.status===401)keluar('Sesi tamat. Sila log masuk semula.');else $('amaran').textContent='Data gagal dimuat semula. Paparan di bawah ialah data lama.'}}
+ finally{b.disabled=false}
+}
+
+const adaDok=m=>!!m.borang?.ada_fail,resitBaharu=m=>m.resit.some(r=>r.baharu)
+const lencana=(k,t)=>'<span class="st '+k+'">'+t+'</span>'
+const statusAhli=m=>m.nombor?lencana('ok','Berdaftar'):lencana('tunggu','Menunggu bayaran')
+const statusDok=m=>adaDok(m)?lencana('ok','Ada'):m.kategori==='Remaja'?lencana('kurang','Tiada (wajib)'):lencana('','Tiada')
+const butang=m=>'<button class=nama data-id='+m.id+'>'+esc(m.nama)+'</button>'
+
+function papar(){
+ const a=data.ahli,daftar=a.filter(m=>m.nombor),n=k=>a.filter(m=>m.kategori===k).length,jum=(l,f)=>l.reduce((t,x)=>t+f(x),0)
+ const belum=data.resit.filter(r=>r.baharu).length,tiada=a.filter(m=>m.kategori==='Remaja'&&!adaDok(m)).length
+ $('masa').textContent='Dikemas kini '+data.masa.toLocaleString('ms-MY',{timeZone:'Asia/Kuala_Lumpur',dateStyle:'medium',timeStyle:'short'})+' · '+(data.buka?'Kutipan yuran dibuka, rujukan '+data.rujukan:'Kutipan yuran belum dibuka')
+ $('kad').innerHTML=[
+  ['Jumlah permohonan',a.length,n('Individu')+' Individu, '+n('Remaja')+' Remaja'],
+  ['Ahli berdaftar',daftar.length,a.length-daftar.length+' menunggu bayaran'],
+  ['Kutipan direkodkan','RM'+jum(data.bayar,x=>x.rm),data.bayar.length+' bayaran'],
+  ['Baki yuran','RM'+jum(a,x=>x.baki),a.filter(m=>m.baki>0).length+' orang'],
+  ['Resit belum disemak',belum,data.resit.length+' resit diterima'],
+  ['Remaja tiada dokumen',tiada,'IC atau surat beranak wajib']
+ ].map(([t,v,k])=>'<div><span>'+t+'</span><b>'+v+'</b><small>'+esc(k)+'</small></div>').join('')
+ senarai()
+}
+
+function lulusTapis(m){
+ const q=$('cari').value.trim().toLowerCase(),s=$('status').value,k=$('kategori').value
+ return (!q||[m.nama,nombor(m),mohon(m),m.tel].some(x=>String(x).toLowerCase().includes(q)))&&(!k||m.kategori===k)
+  &&(tab!=='ahli'||!s||(s==='ahli'?m.nombor:s==='mohon'?!m.nombor:s==='resit'?resitBaharu(m):!adaDok(m)))
+}
+// Baris jadual semasa: setiap lajur ialah [tajuk, HTML, nilai CSV, kelas].
+function baris(){
+ if(tab==='ahli')return data.ahli.filter(lulusTapis).map(m=>[['Nama',butang(m),m.nama],['Nombor',nombor(m),nombor(m)],['Kategori',m.kategori,m.kategori],['Telefon',esc(m.tel),m.tel],['Negeri',esc(m.negeri),m.negeri],
+  ['Dihantar',tarikh(masaKL(m.persetujuan)),masaKL(m.persetujuan)],['Status',statusAhli(m)+(resitBaharu(m)?' '+lencana('tunggu','Resit baharu'):''),m.nombor?'Berdaftar':'Menunggu bayaran'],['Dokumen',statusDok(m),adaDok(m)?'Ada':'Tiada'],['Baki (RM)',m.baki,m.baki,'rm']])
+ if(tab==='bayaran')return data.bayar.filter(p=>data.ikut.has(p.ahli)&&lulusTapis(data.ikut.get(p.ahli))).sort((x,y)=>y.id-x.id).map(p=>{const m=data.ikut.get(p.ahli);return [['Nama',butang(m),m.nama],['Nombor',nombor(m),nombor(m)],['Resit kelab',pad('RS',p.id,4),pad('RS',p.id,4)],['Tarikh',tarikh(p.tarikh),p.tarikh],['Yuran',p.jenis+' '+p.tahun,p.jenis+' '+p.tahun],['Kaedah',esc(p.kaedah),p.kaedah],['Jumlah (RM)',p.rm,p.rm,'rm']]})
+ return data.resit.filter(r=>data.ikut.has(r.ahli)&&lulusTapis(data.ikut.get(r.ahli))).slice().reverse().map(r=>{const m=data.ikut.get(r.ahli);return [['Nama',butang(m),m.nama],['Nombor',nombor(m),nombor(m)],['Dihantar',tarikh(r.tarikh)+' '+esc(r.tarikh.slice(11)),r.tarikh],['Semakan',r.baharu?lencana('tunggu','Belum disemak'):lencana('ok','Sudah disemak'),r.baharu?'Belum disemak':'Sudah disemak'],['Fail','<button class=btn2 data-fail="'+esc(r.fail)+'">Buka resit</button>','']]})
+}
+function senarai(){
+ $('status').hidden=tab!=='ahli'
+ const b=baris(),ada={ahli:data.ahli,bayaran:data.bayar,resit:data.resit}[tab].length
+ $('csv').disabled=!b.length
+ $('jadual').innerHTML=b.length?'<table><thead><tr>'+b[0].map(c=>'<th scope=col class="'+(c[3]||'')+'">'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+b.map(r=>'<tr>'+r.map((c,i)=>'<td class="'+(c[3]||'')+'"'+(i?' data-l="'+c[0]+'"':'')+'>'+c[1]+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+  :'<p class=kosong>'+(ada?'Tiada rekod sepadan dengan carian atau tapisan.':{ahli:'Belum ada permohonan.',bayaran:'Belum ada bayaran direkodkan.',resit:'Belum ada resit dihantar.'}[tab])+'</p>'
+}
+document.querySelector('.tab').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;for(const b of e.currentTarget.children)b.setAttribute('aria-pressed',b===e.target);senarai()}
+$('cari').oninput=$('kategori').onchange=$('status').onchange=senarai
+$('keluar').onclick=()=>keluar()
+
+function bukaPanel(m){
+ const b=m.borang,p=$('panel')
+ const fakta=[['Nombor permohonan',mohon(m)],['Nombor ahli',m.nombor?nombor(m):'Belum dijana'],['Kategori',m.kategori+(m.kategori==='Remaja'?' (tidak mengundi)':' (boleh mengundi)')],['Tahun mula',m.mula],['Telefon',m.tel],['Negeri',m.negeri],
+  ...(b?[['No. kad pengenalan',b.ic.replace(/^(\d{6})(\d{2})(\d{4})$/,'$1-$2-$3')],['Tarikh lahir',tarikh(b.lahir)],['E-mel',b.emel],['Alamat',b.alamat],['Penjaga',b.penjaga],['Sekolah',b.sekolah],['Tanggungan bawah 18',b.tanggungan===null?null:b.tanggungan?'Ya':'Tidak']]:[])]
+ p.innerHTML='<button class=tutup aria-label=Tutup>×</button><h2>'+esc(m.nama)+'</h2><p>'+statusAhli(m)+'</p><dl>'+fakta.filter(x=>x[1]!=null).map(x=>'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl>'
+  +'<h3>Dokumen</h3><ul><li>Salinan IC atau surat beranak '+(adaDok(m)?'<button class=btn2 data-fail="'+esc(b.dokumen)+'">Buka dokumen</button>':statusDok(m))+'</li></ul>'
+  +'<h3>Resit yang dihantar</h3>'+(m.resit.length?'<ul>'+m.resit.map(r=>'<li><span>'+tarikh(r.tarikh)+' '+(r.baharu?lencana('tunggu','Belum disemak'):lencana('ok','Sudah disemak'))+'</span><button class=btn2 data-fail="'+esc(r.fail)+'">Buka resit</button></li>').join('')+'</ul>':'<p class=nota>Belum ada resit.</p>')
+  +'<h3>Bayaran</h3>'+(m.bayar.length?'<ul>'+m.bayar.map(x=>'<li><span>'+x.jenis+' '+x.tahun+' · '+esc(x.kaedah)+' · '+tarikh(x.tarikh)+'</span><b>RM'+x.rm+'</b></li>').join('')+'</ul>':'<p class=nota>Belum ada bayaran.</p>')+'<p><b>Baki RM'+m.baki+'</b></p>'
+ p.showModal();p.scrollTop=0
+}
+$('panel').onclick=e=>{if(e.target===$('panel')||e.target.className==='tutup')$('panel').close()}
+document.addEventListener('click',async e=>{
+ const b=e.target
+ if(b.dataset?.id&&data)bukaPanel(data.ikut.get(+b.dataset.id))
+ if(!b.dataset?.fail)return
+ // Tab dibuka terus semasa klik supaya tidak disekat oleh pelayar; pautan fail sah selama 60 saat.
+ const w=open('','_blank');if(w)w.opener=null
+ b.disabled=true
+ try{const u=pelayan+'/storage/v1'+(await hantar('/storage/v1/object/sign/ape-dokumen/'+encodeURIComponent(b.dataset.fail),{expiresIn:60})).signedURL;if(w)w.location.replace(u);else location.href=u}
+ catch{w?.close();b.textContent='Gagal, cuba lagi'}finally{b.disabled=false}
+})
+
+// CSV mengikut tapisan semasa. Tiada nombor IC atau alamat, supaya fail lebih selamat jika dikongsi.
+$('csv').onclick=()=>{
+ const b=baris(),sel=x=>{x=String(x??'');if(/^[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"'}
+ const lajur=r=>r.filter(c=>c[0]!=='Fail')
+ const teks='\ufeff'+[lajur(b[0]).map(c=>sel(c[0])),...b.map(r=>lajur(r).map(c=>sel(c[2])))].map(r=>r.join(',')).join('\r\n')
+ const a=document.createElement('a'),u=URL.createObjectURL(new Blob([teks],{type:'text/csv'}))
+ a.href=u;a.download='APE-'+tab+'-'+masaKL(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)
+}
+</script></html>
