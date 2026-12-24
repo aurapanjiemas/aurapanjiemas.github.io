@@ -2,7 +2,7 @@
 <meta http-equiv=Content-Security-Policy content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://stvosxbkwmkinfauftjj.supabase.co; form-action 'none'; base-uri 'none'">
 <link rel=icon href="/logo.png"><title>Dashboard admin · Aura Panji Emas</title>
 <!-- Halaman ini untuk lihat sahaja dan tidak mengandungi data. Semua data datang daripada Supabase selepas log masuk,
-     dan fungsi pangkalan data (ape.proses, ape.butiran, ape.senarai_resit) menyemak akses di sebelah pelayan. -->
+     dan fungsi pangkalan data (ape.proses, ape.butiran, ape.senarai_resit, ape.senarai_baucar) menyemak akses di sebelah pelayan. -->
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#f8f5ec;color:#132f26;font:16px/1.5 system-ui}
@@ -107,7 +107,7 @@ $('masuk').onsubmit=async e=>{
 }
 
 async function ambil(akses){
- const [p,resit]=await Promise.all([rpc('ape_portal',{op:'login',b:{}},akses),rpc('ape_senarai_resit',{b:{}},akses)])
+ const [p,resit,baucar]=await Promise.all([rpc('ape_portal',{op:'login',b:{}},akses),rpc('ape_senarai_resit',{b:{}},akses),rpc('ape_senarai_baucar',{b:{}},akses)])
  const borang=new Map(),giliran=[...p.members]
  // Butiran borang diambil satu demi satu ahli, 6 serentak.
  await Promise.all(Array.from({length:6},async()=>{for(let m;m=giliran.shift();)borang.set(m.id,await rpc('ape_butiran',{b:{id:m.id}},akses))}))
@@ -117,7 +117,7 @@ async function ambil(akses){
   const baki=(bayar.some(x=>x.jenis==='Pendaftaran'&&x.tahun===m.mula)?0:daftar)+tahunan*(akhir-m.mula+1-bayar.filter(x=>x.jenis==='Tahunan'&&x.tahun>=m.mula&&x.tahun<=akhir).length)
   return {...m,bayar,baki,borang:borang.get(m.id),resit:resit.filter(x=>x.ahli===m.id)}
  })
- return {buka:p.open,rujukan:p.ref,bayar:p.paid,resit,ahli,ikut:new Map(ahli.map(m=>[m.id,m])),masa:new Date()}
+ return {buka:p.open,rujukan:p.ref,bayar:p.paid,resit,baucar,ahli,ikut:new Map(ahli.map(m=>[m.id,m])),masa:new Date()}
 }
 
 $('muat').onclick=async e=>{
@@ -131,6 +131,7 @@ const adaDok=m=>!!m.borang?.ada_fail,resitBaharu=m=>m.resit.some(r=>r.baharu)
 const lencana=(k,t)=>'<span class="st '+k+'">'+t+'</span>'
 const statusAhli=m=>m.nombor?lencana('ok','Berdaftar'):lencana('tunggu','Menunggu bayaran')
 const statusDok=m=>adaDok(m)?lencana('ok','Ada'):m.kategori==='Remaja'?lencana('kurang','Tiada (wajib)'):lencana('','Tiada')
+const noResit=p=>p.baucar?pad('VIP',p.baucar,4):pad('RS',p.id,4)
 const butang=m=>'<button class=nama data-id='+m.id+'>'+esc(m.nama)+'</button>'
 
 function papar(){
@@ -140,7 +141,8 @@ function papar(){
  $('kad').innerHTML=[
   ['Jumlah permohonan',a.length,n('Individu')+' Individu, '+n('Remaja')+' Remaja'],
   ['Ahli berdaftar',daftar.length,a.length-daftar.length+' menunggu bayaran'],
-  ['Kutipan direkodkan','RM'+jum(data.bayar,x=>x.rm),data.bayar.length+' bayaran'],
+  ['Kutipan direkodkan','RM'+jum(data.bayar,x=>x.rm),data.bayar.filter(x=>!x.baucar).length+' bayaran'],
+  ['Yuran dikecualikan','RM'+jum(data.baucar,x=>x.nilai),data.baucar.length+' baucar'],
   ['Baki yuran','RM'+jum(a,x=>x.baki),a.filter(m=>m.baki>0).length+' orang'],
   ['Resit belum disemak',belum,data.resit.length+' resit diterima'],
   ['Remaja tiada dokumen',tiada,'IC atau surat beranak wajib']
@@ -157,7 +159,7 @@ function lulusTapis(m){
 function baris(){
  if(tab==='ahli')return data.ahli.filter(lulusTapis).map(m=>[['Nama',butang(m),m.nama],['Nombor',nombor(m),nombor(m)],['Kategori',m.kategori,m.kategori],['Telefon',esc(m.tel),m.tel],['Negeri',esc(m.negeri),m.negeri],
   ['Dihantar',tarikh(masaKL(m.persetujuan)),masaKL(m.persetujuan)],['Status',statusAhli(m)+(resitBaharu(m)?' '+lencana('tunggu','Resit baharu'):''),m.nombor?'Berdaftar':'Menunggu bayaran'],['Dokumen',statusDok(m),adaDok(m)?'Ada':'Tiada'],['Baki (RM)',m.baki,m.baki,'rm']])
- if(tab==='bayaran')return data.bayar.filter(p=>data.ikut.has(p.ahli)&&lulusTapis(data.ikut.get(p.ahli))).sort((x,y)=>y.id-x.id).map(p=>{const m=data.ikut.get(p.ahli);return [['Nama',butang(m),m.nama],['Nombor',nombor(m),nombor(m)],['Resit kelab',pad('RS',p.id,4),pad('RS',p.id,4)],['Tarikh',tarikh(p.tarikh),p.tarikh],['Yuran',p.jenis+' '+p.tahun,p.jenis+' '+p.tahun],['Kaedah',esc(p.kaedah),p.kaedah],['Jumlah (RM)',p.rm,p.rm,'rm']]})
+ if(tab==='bayaran')return data.bayar.filter(p=>data.ikut.has(p.ahli)&&lulusTapis(data.ikut.get(p.ahli))).sort((x,y)=>y.id-x.id).map(p=>{const m=data.ikut.get(p.ahli);return [['Nama',butang(m),m.nama],['Nombor',nombor(m),nombor(m)],['Resit atau baucar',noResit(p),noResit(p)],['Tarikh',tarikh(p.tarikh),p.tarikh],['Yuran',p.jenis+' '+p.tahun,p.jenis+' '+p.tahun],['Kaedah',esc(p.kaedah),p.kaedah],['Jumlah (RM)',p.rm,p.rm,'rm']]})
  return data.resit.filter(r=>data.ikut.has(r.ahli)&&lulusTapis(data.ikut.get(r.ahli))).slice().reverse().map(r=>{const m=data.ikut.get(r.ahli);return [['Nama',butang(m),m.nama],['Nombor',nombor(m),nombor(m)],['Dihantar',tarikh(r.tarikh)+' '+esc(r.tarikh.slice(11)),r.tarikh],['Semakan',r.baharu?lencana('tunggu','Belum disemak'):lencana('ok','Sudah disemak'),r.baharu?'Belum disemak':'Sudah disemak'],['Fail','<button class=btn2 data-fail="'+esc(r.fail)+'">Buka resit</button>','']]})
 }
 function senarai(){
@@ -178,7 +180,7 @@ function bukaPanel(m){
  p.innerHTML='<button class=tutup aria-label=Tutup>×</button><h2>'+esc(m.nama)+'</h2><p>'+statusAhli(m)+'</p><dl>'+fakta.filter(x=>x[1]!=null).map(x=>'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl>'
   +'<h3>Dokumen</h3><ul><li>Salinan IC atau surat beranak '+(adaDok(m)?'<button class=btn2 data-fail="'+esc(b.dokumen)+'">Buka dokumen</button>':statusDok(m))+'</li></ul>'
   +'<h3>Resit yang dihantar</h3>'+(m.resit.length?'<ul>'+m.resit.map(r=>'<li><span>'+tarikh(r.tarikh)+' '+(r.baharu?lencana('tunggu','Belum disemak'):lencana('ok','Sudah disemak'))+'</span><button class=btn2 data-fail="'+esc(r.fail)+'">Buka resit</button></li>').join('')+'</ul>':'<p class=nota>Belum ada resit.</p>')
-  +'<h3>Bayaran</h3>'+(m.bayar.length?'<ul>'+m.bayar.map(x=>'<li><span>'+x.jenis+' '+x.tahun+' · '+esc(x.kaedah)+' · '+tarikh(x.tarikh)+'</span><b>RM'+x.rm+'</b></li>').join('')+'</ul>':'<p class=nota>Belum ada bayaran.</p>')+'<p><b>Baki RM'+m.baki+'</b></p>'
+  +'<h3>Bayaran</h3>'+(m.bayar.length?'<ul>'+m.bayar.map(x=>'<li><span>'+x.jenis+' '+x.tahun+' · '+esc(x.kaedah)+(x.baucar?' ('+noResit(x)+')':'')+' · '+tarikh(x.tarikh)+'</span><b>RM'+x.rm+'</b></li>').join('')+'</ul>':'<p class=nota>Belum ada bayaran.</p>')+data.baucar.filter(v=>v.ahli===m.id).map(v=>'<p class=nota>'+pad('VIP',v.id,4)+' · Yuran '+v.tahun+' bernilai RM'+v.nilai+' dikecualikan. '+esc(v.sebab)+'. Diluluskan oleh '+esc(v.pelulus)+' pada '+tarikh(v.tarikh)+'.</p>').join('')+'<p><b>Baki RM'+m.baki+'</b></p>'
  p.showModal();p.scrollTop=0
 }
 $('panel').onclick=e=>{if(e.target===$('panel')||e.target.className==='tutup')$('panel').close()}
