@@ -21,7 +21,7 @@ label{display:block;font-size:14px;margin:14px 0}label input{display:block;width
 input,select{background:#fff;border:1px solid #b9ae91;border-radius:7px;padding:10px 12px;min-height:44px}
 #ralat,#amaran{color:#9b1c1c;font-weight:600}#ralat:empty,#amaran:empty{display:none}
 .kepala{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;margin-bottom:20px}
-#kad{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:28px}
+#kad{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:28px}
 #kad div{background:#fffdf6;border:1px solid #d7c9aa;border-radius:12px;padding:16px}
 #kad b{display:block;font-size:32px;line-height:1.2;font-weight:600}#kad span{font-size:14px}#kad small{display:block;color:#54685f;font-size:13px}
 .tab{display:flex;gap:4px;border-bottom:1px solid #cdbf9e;margin-bottom:16px;overflow-x:auto}
@@ -39,12 +39,24 @@ dialog{border:0;padding:24px;width:min(560px,100%);height:100dvh;max-height:none
 dialog::backdrop{background:#061c17aa}.tutup{float:right;width:44px;height:44px;background:none;border:0;font-size:26px}
 dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0}dt{color:#54685f;font-size:14px}dd{margin:0;overflow-wrap:anywhere}
 dialog ul{list-style:none;margin:0;padding:0}dialog li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e6dcc4}
-@media(max-width:760px){
+.bil{width:1%;font-variant-numeric:tabular-nums;color:#54685f}#kepalaCetak{display:none}
+@media screen and (max-width:760px){
  h1{font-size:30px}#kad{grid-template-columns:1fr 1fr;gap:10px}#kad div{padding:12px}#kad b{font-size:26px}
  table,tbody,tr,td{display:block}table{border:0;background:none}thead{display:none}
  tr{background:#fffdf6;border:1px solid #d7c9aa;border-radius:10px;padding:12px 14px;margin-bottom:10px}
  td,td.rm{border:0;padding:3px 0;text-align:left}td[data-l]:before{content:attr(data-l) " · ";color:#54685f;font-size:14px}
  .tapis select,.tapis button{flex:1 1 45%}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:10px}
+ td.bil{float:left;width:auto;padding-right:8px}td.bil:after{content:"."}
+}
+@page{size:A4 landscape;margin:12mm}
+@media print{
+ body{background:#fff;color:#000;font-size:11pt}main{padding:0;max-width:none}
+ nav,#masuk,.kepala,#amaran,#kad,.tab,.tapis,.nota,dialog{display:none!important}
+ #kepalaCetak{display:flex;align-items:center;gap:16px;margin-bottom:14px}#kepalaCetak h2{margin:2px 0}#kepalaCetak p{margin:0;font-size:10pt}
+ table{border:0;font-size:10pt}thead{display:table-header-group}tr{break-inside:avoid}
+ th,td{border:1px solid #777;padding:5px 7px}th,.bil{color:#000}td button.nama{text-decoration:none}
+ .st,.st.ok,.st.tunggu,.st.kurang{display:block;background:none;color:#000;padding:0;font-size:inherit;white-space:normal}
+ [data-l=Fail],.lajurFail{display:none}
 }
 </style>
 <nav><a href="/"><img src="/logo.png" alt="" width=44 height=44>APE</a><button id=keluar hidden>Log keluar</button></nav>
@@ -59,7 +71,9 @@ dialog ul{list-style:none;margin:0;padding:0}dialog li{display:flex;flex-wrap:wr
 <div class=tapis><input id=cari type=search placeholder="Cari nama, nombor atau telefon" aria-label="Cari nama, nombor atau telefon">
 <select id=kategori aria-label=Kategori><option value="">Semua kategori</option><option>Individu</option><option>Remaja</option></select>
 <select id=status aria-label=Status><option value="">Semua status</option><option value=ahli>Berdaftar</option><option value=mohon>Menunggu bayaran</option><option value=resit>Resit belum disemak</option><option value=dok>Tiada dokumen</option></select>
+<button class=btn2 id=cetak>Cetak senarai</button>
 <button class=btn2 id=csv>Muat turun CSV</button></div>
+<div id=kepalaCetak><img src="/logo.png" alt="" width=64 height=64><div><b>Kelab Memanah Tradisional Aura Panji Emas</b><h2></h2><p></p></div></div>
 <div id=jadual></div>
 <p class=nota style="margin-top:20px">Dashboard ini untuk melihat data sahaja. Untuk membuka kutipan yuran atau mengesahkan bayaran, guna <a href="/">Pentadbiran kelab</a> di bahagian bawah laman utama.</p>
 </div></main>
@@ -165,8 +179,8 @@ function baris(){
 function senarai(){
  $('status').hidden=tab!=='ahli'
  const b=baris(),ada={ahli:data.ahli,bayaran:data.bayar,resit:data.resit}[tab].length
- $('csv').disabled=!b.length
- $('jadual').innerHTML=b.length?'<table><thead><tr>'+b[0].map(c=>'<th scope=col class="'+(c[3]||'')+'">'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+b.map(r=>'<tr>'+r.map((c,i)=>'<td class="'+(c[3]||'')+'"'+(i?' data-l="'+c[0]+'"':'')+'>'+c[1]+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ $('csv').disabled=$('cetak').disabled=!b.length
+ $('jadual').innerHTML=b.length?'<table><thead><tr>'+'<th scope=col class=bil>Bil.</th>'+b[0].map(c=>'<th scope=col class="'+(c[0]==='Fail'?'lajurFail':c[3]||'')+'">'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+b.map((r,n)=>'<tr><td class=bil>'+(n+1)+'</td>'+r.map((c,i)=>'<td class="'+(c[3]||'')+'"'+(i?' data-l="'+c[0]+'"':'')+'>'+c[1]+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
   :'<p class=kosong>'+(ada?'Tiada rekod sepadan dengan carian atau tapisan.':{ahli:'Belum ada permohonan.',bayaran:'Belum ada bayaran direkodkan.',resit:'Belum ada resit dihantar.'}[tab])+'</p>'
 }
 document.querySelector('.tab').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;for(const b of e.currentTarget.children)b.setAttribute('aria-pressed',b===e.target);senarai()}
@@ -195,11 +209,18 @@ document.addEventListener('click',async e=>{
  catch{w?.close();b.textContent='Gagal, cuba lagi'}finally{b.disabled=false}
 })
 
+// Cetakan mengikut tab dan tapisan semasa.
+$('cetak').onclick=()=>{
+ const pilih=id=>$(id).value?$(id).selectedOptions[0].text:'',tapisan=[pilih('kategori'),tab==='ahli'?pilih('status'):'',$('cari').value.trim()&&'Carian "'+$('cari').value.trim()+'"'].filter(Boolean)
+ $('kepalaCetak').querySelector('h2').textContent={ahli:'Senarai ahli dan permohonan',bayaran:'Senarai bayaran',resit:'Senarai resit'}[tab]
+ $('kepalaCetak').querySelector('p').textContent=[...tapisan,baris().length+' rekod','Data setakat '+data.masa.toLocaleString('ms-MY',{timeZone:'Asia/Kuala_Lumpur',dateStyle:'medium',timeStyle:'short'})].join(' · ')
+ print()
+}
 // CSV mengikut tapisan semasa. Tiada nombor IC atau alamat, supaya fail lebih selamat jika dikongsi.
 $('csv').onclick=()=>{
  const b=baris(),sel=x=>{x=String(x??'');if(/^[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"'}
  const lajur=r=>r.filter(c=>c[0]!=='Fail')
- const teks='\ufeff'+[lajur(b[0]).map(c=>sel(c[0])),...b.map(r=>lajur(r).map(c=>sel(c[2])))].map(r=>r.join(',')).join('\r\n')
+ const teks='\ufeff'+[['Bil.',...lajur(b[0]).map(c=>c[0])].map(sel),...b.map((r,n)=>[n+1,...lajur(r).map(c=>c[2])].map(sel))].map(r=>r.join(',')).join('\r\n')
  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([teks],{type:'text/csv'}))
  a.href=u;a.download='APE-'+tab+'-'+masaKL(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)
 }
