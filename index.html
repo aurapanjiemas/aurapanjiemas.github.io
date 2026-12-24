@@ -5,7 +5,9 @@
 img{object-fit:contain}.slip img{display:block;margin-bottom:12px}.identity{display:flex;align-items:center;gap:5%;margin:36px 0;padding:4%;border-radius:14px;background:#09251e;color:#fffdf6}.identity h3{color:#efc16c;margin-top:0}@media(max-width:800px){.identity{display:block;padding:24px}.identity img{display:block;width:155px;margin:0 auto 24px}nav img{width:46px;height:46px}nav strong{font-size:23px;gap:6px}nav{gap:5px}} </style>
 <style>.sub{position:relative;margin:0;padding:0;border:0}.sub summary{font:600 14px system-ui;cursor:pointer;list-style:none;padding:10px 0}.sub summary::-webkit-details-marker{display:none}.sub summary:after{content:" ▾"}.sub summary:hover{color:#efc16c}nav .sub div{display:block;position:absolute;z-index:9;top:100%;left:-14px;min-width:230px;background:#123e30;border:1px solid #ecca84;border-radius:8px;padding:6px 0}.sub div a{display:block;padding:11px 16px}@media(max-width:800px){nav{flex-wrap:wrap}nav>div{display:block;order:3;width:100%}nav>div>a{display:none}nav .sub div{left:0;right:0}}</style>
 <nav><strong><img src="/logo.png" alt="Logo Aura Panji Emas" width="64" height="64">APE</strong><div><a href="#kelab">Tentang APE</a><a href="#ajk">AJK</a><a href="#manfaat">Kelebihan Ahli</a><a href="#kmtk">KMTK 2027</a><details class=sub><summary>KMT Kedah 2026</summary><div><a href="/kmt-kedah.html">Semua maklumat</a><a href="/kmt-kedah.html#tentatif">Tentatif</a><a href="/kmt-kedah.html#ape">Pemanah APE</a><a href="/kmt-kedah.html#sasaran">Sasaran</a><a href="/kmt-kedah.html#markah">Pemarkahan</a><a href="/kmt-kedah.html#kemudahan">Parkir, makanan, tandas</a></div></details></div><button class="btn line" onclick="portal()">Portal Ahli ↗</button></nav>
-<style>#slaid{position:relative;background:#061f19}#slaid .rel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#slaid .rel::-webkit-scrollbar{display:none}#slaid .rel>*{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}#slaid figure{position:relative;margin:0;overflow:hidden}#slaid figure img{position:absolute;left:0;top:50%;width:100%;height:auto;transform:translateY(-50%)}#slaid figure img:first-child:not(:last-child){top:0;height:100%;transform:scale(1.2);object-fit:cover;filter:blur(24px) brightness(.45)}#slaid .kawal{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;background:#061f19cc;color:#fff;border-radius:24px;padding:0 6px}#slaid .kawal button{width:44px;height:44px;font-size:20px}#slaid .kawal button:hover{color:#efc16c}#slaid .kawal span{min-width:44px;text-align:center;font-size:14px}@media(max-width:800px){#slaid header{padding-bottom:88px}}</style>
+<style>#slaid{position:relative;background:#061f19}#slaid .rel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}#slaid .rel::-webkit-scrollbar{display:none}#slaid .rel>*{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}#slaid figure{position:relative;margin:0;overflow:hidden}#slaid figure img{position:absolute;left:0;top:50%;width:100%;height:auto;transform:translateY(-58%)}#slaid figure img:first-child:not(:last-child){top:0;height:100%;transform:scale(1.2);object-fit:cover;filter:blur(24px) brightness(.45)}#slaid .kawal{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;background:#061f19cc;color:#fff;border-radius:24px;padding:0 6px}#slaid .kawal button{width:44px;height:44px;font-size:20px}#slaid .kawal button:hover{color:#efc16c}#slaid .kawal span{min-width:44px;text-align:center;font-size:14px}@media(max-width:800px){#slaid header{padding-bottom:88px}}
+/* Telefon: gambar memenuhi tinggi slaid dan bergerak perlahan dari kiri ke kanan supaya semua orang kelihatan. */
+@media(max-width:800px) and (prefers-reduced-motion:no-preference){#slaid figure{container-type:size}#slaid figure img:last-child{top:0;width:auto;max-width:none;min-width:100%;height:100%;object-fit:cover;transform:none}#slaid .aktif img:last-child{animation:sorot 10s ease-in-out infinite alternate}#slaid.henti img{animation-play-state:paused!important}@keyframes sorot{to{transform:translateX(calc(100cqw - 100%))}}}</style>
 <!-- Untuk tambah gambar slider: muat naik gambar ke repo, kemudian salin satu baris <figure> di bawah dan tukar nama fail serta alt. -->
 <div id=slaid role=region aria-label="Gambar kelab"><div class=rel>
 <header><small>Kelab Memanah Tradisional</small><h1>Aura Panji<br><em>Emas</em></h1><p>Warisi seni memanah tradisional bersama komuniti pemanah Aura Panji Emas (APE).</p><button class=btn onclick="pilih()">Daftar Ahli <span>⟶</span></button><a href="#manfaat">Kelebihan Ahli ↓</a></header>
@@ -13,20 +15,20 @@ img{object-fit:contain}.slip img{display:block;margin-bottom:12px}.identity{disp
 </div><div class=kawal><button aria-label="Gambar sebelumnya">‹</button><span></span><button aria-label="Gambar seterusnya">›</button><button aria-label="Hentikan slider">❚❚</button></div></div>
 <script>{
 const s=document.getElementById('slaid'),rel=s.querySelector('.rel'),[undur,maju,henti]=s.querySelectorAll('.kawal button'),kira=s.querySelector('.kawal span'),n=rel.children.length,perlahan=matchMedia('(prefers-reduced-motion:reduce)').matches
-let main=!perlahan,atas=false
+let main=!perlahan,atas=false,masa=0
 // Latar kabur daripada gambar yang sama, supaya gambar penuh kelihatan di telefon.
 for(const f of rel.querySelectorAll('figure')){const b=f.firstElementChild.cloneNode();b.alt='';f.prepend(b)}
 const kini=()=>Math.round(rel.scrollLeft/rel.clientWidth),pergi=i=>rel.scrollTo({left:(i+n)%n*rel.clientWidth,behavior:perlahan?'auto':'smooth'})
-const papar=()=>{kira.textContent=kini()+1+' / '+n},set=x=>{main=x;henti.textContent=x?'❚❚':'▶';henti.setAttribute('aria-label',x?'Hentikan slider':'Mainkan slider')}
-undur.onclick=()=>{set(false);pergi(kini()-1)}
-maju.onclick=()=>{set(false);pergi(kini()+1)}
+const papar=()=>{const k=kini();kira.textContent=k+1+' / '+n;[...rel.children].forEach((x,i)=>x.classList.toggle('aktif',i===k))},set=x=>{main=x;masa=0;s.classList.toggle('henti',!x);henti.textContent=x?'❚❚':'▶';henti.setAttribute('aria-label',x?'Hentikan slider':'Mainkan slider')}
+undur.onclick=()=>{masa=0;pergi(kini()-1)}
+maju.onclick=()=>{masa=0;pergi(kini()+1)}
 henti.onclick=()=>set(!main)
 rel.addEventListener('scroll',papar)
-rel.addEventListener('pointerdown',()=>set(false))
-rel.addEventListener('focusin',()=>set(false))
-s.onmouseenter=()=>atas=true
-s.onmouseleave=()=>atas=false
-setInterval(()=>{if(main&&!atas&&!document.hidden&&!document.querySelector('dialog[open]'))pergi(kini()+1)},6000)
+rel.addEventListener('pointerdown',()=>masa=0)
+rel.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))set(false)})
+s.onpointerenter=e=>atas=e.pointerType==='mouse'
+s.onpointerleave=()=>atas=false
+setInterval(()=>{if(!main||atas||document.hidden||document.querySelector('dialog[open]'))return;const f=rel.children[kini()];if(++masa>=(f.tagName==='FIGURE'&&innerWidth<=800?11:6)){masa=0;pergi(kini()+1)}},1000)
 set(main);papar()
 }</script>
 <aside><svg viewBox="0 0 40 40"><path d="M5 9h30v26H5ZM5 17h30M13 5v8M27 5v8"/></svg><div><b>KMTKEDAH 2027</b>Sabtu, 26 Disember 2026 · Lapang Sasar Memanah KMT Kelisa Ria</div><a href="/kmt-kedah.html">Lihat tentatif dan maklumat pemanah →</a></aside>
