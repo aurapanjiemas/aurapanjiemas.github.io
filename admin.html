@@ -1,8 +1,9 @@
 <!doctype html><html lang="ms"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name=robots content="noindex,nofollow"><meta name=referrer content=no-referrer>
 <meta http-equiv=Content-Security-Policy content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://stvosxbkwmkinfauftjj.supabase.co; form-action 'none'; base-uri 'none'">
 <link rel=icon href="/logo.png"><title>Dashboard admin · Aura Panji Emas</title>
-<!-- Halaman ini untuk lihat sahaja dan tidak mengandungi data. Semua data datang daripada Supabase selepas log masuk,
-     dan fungsi pangkalan data (ape.proses, ape.butiran, ape.senarai_resit, ape.senarai_baucar) menyemak akses di sebelah pelayan. -->
+<!-- Halaman ini tidak mengandungi data. Semua data datang daripada Supabase selepas log masuk,
+     dan fungsi pangkalan data (ape.proses, ape.butiran, ape.senarai_resit, ape.senarai_baucar,
+     ape.sah_bayaran, ape.kecuali, ape.kod_baharu) menyemak akses di sebelah pelayan. -->
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#f8f5ec;color:#132f26;font:16px/1.5 system-ui}
@@ -35,10 +36,22 @@ td button.nama{background:none;border:0;padding:0;text-align:left;font-weight:60
 .kosong{padding:28px;text-align:center;background:#fffdf6;border:1px solid #d7c9aa}
 .st{display:inline-block;font-size:13px;white-space:nowrap;border-radius:20px;padding:2px 10px;background:#ece5d2}
 .st.ok{background:#d9ecdf;color:#0d4a2c}.st.tunggu{background:#fbe6b8;color:#5d3c00}.st.kurang{background:#f8d9d3;color:#7d1a12}
-dialog{border:0;padding:24px;width:min(560px,100%);height:100dvh;max-height:none;max-width:none;margin:0 0 0 auto;background:#fffdf6;color:inherit;overflow-y:auto}
+dialog{border:0;padding:28px 32px;width:min(1080px,100%);height:100dvh;max-height:none;max-width:none;margin:0 0 0 auto;background:#fffdf6;color:inherit;overflow-y:auto}
 dialog::backdrop{background:#061c17aa}.tutup{float:right;width:44px;height:44px;background:none;border:0;font-size:26px}
 dl{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0}dt{color:#54685f;font-size:14px}dd{margin:0;overflow-wrap:anywhere}
 dialog ul{list-style:none;margin:0;padding:0}dialog li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e6dcc4}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;align-items:start}.dua>section>h3:first-child{margin-top:8px}
+dialog h2{font-size:30px;margin-bottom:6px}
+.yuran{border:1px solid #d7c9aa;border-radius:12px;padding:14px 16px;background:#fff}.yuran b{font-size:20px}.yuran p{margin:0 0 4px}
+.pilihan{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.pilihan button{background:#fff;border:2px solid #b9ae91;border-radius:10px;padding:14px;text-align:left}.pilihan b,.pilihan span{display:block}.pilihan span{font-size:13px;color:#54685f}
+.pilihan [aria-pressed=true]{border-color:#0f5a42;background:#eef6f0}.pilihan [data-borang=kecuali][aria-pressed=true]{border-color:#a56a12;background:#fdf4de}
+.borang{border:2px solid #0f5a42;border-radius:12px;padding:6px 18px 18px;margin-bottom:14px}.borang.kecuali{border-color:#a56a12}
+.borang h4{font:600 17px system-ui;margin:12px 0 0}.borang select{display:block;width:100%;margin-top:5px}.borang dl{grid-template-columns:130px 1fr;margin:12px 0}
+.awas{background:#fbe6b8;border-radius:8px;padding:10px 12px;font-size:14px;margin:12px 0}.jaya{background:#d9ecdf;border-radius:8px;padding:12px 14px;font-weight:600}
+.gagal{color:#9b1c1c;font-weight:600}.gagal:empty{display:none}.aksi{display:flex;flex-wrap:wrap;gap:10px}
+#kod code{display:block;font-size:17px;overflow-wrap:anywhere;margin:6px 0 12px;user-select:all}
+#slip{display:none}
 .bil{width:1%;font-variant-numeric:tabular-nums;color:#54685f}#kepalaCetak{display:none}
 @media screen and (max-width:760px){
  h1{font-size:30px}#kad{grid-template-columns:1fr 1fr;gap:10px}#kad div{padding:12px}#kad b{font-size:26px}
@@ -46,10 +59,12 @@ dialog ul{list-style:none;margin:0;padding:0}dialog li{display:flex;flex-wrap:wr
  tr{background:#fffdf6;border:1px solid #d7c9aa;border-radius:10px;padding:12px 14px;margin-bottom:10px}
  td,td.rm{border:0;padding:3px 0;text-align:left}td[data-l]:before{content:attr(data-l) " · ";color:#54685f;font-size:14px}
  .tapis select,.tapis button{flex:1 1 45%}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:10px}
+ dialog{padding:20px 16px}.dua,.pilihan,.borang dl{grid-template-columns:1fr}
  td.bil{float:left;width:auto;padding-right:8px}td.bil:after{content:"."}
 }
-@page{size:A4 landscape;margin:12mm}
 @media print{
+ body.slip main{display:none}body.slip #slip{display:block;border:1px solid #ba995a;border-radius:10px;padding:10mm;max-width:150mm}
+ #slip small{display:block;margin-top:8px;font-weight:600;letter-spacing:1px;text-transform:uppercase}#slip h3{font:normal 22px/1.25 Georgia;margin:6px 0 14px}#slip p{margin:5px 0}
  body{background:#fff;color:#000;font-size:11pt}main{padding:0;max-width:none}
  nav,#masuk,.kepala,#amaran,#kad,.tab,.tapis,.nota,dialog{display:none!important}
  #kepalaCetak{display:flex;align-items:center;gap:16px;margin-bottom:14px}#kepalaCetak h2{margin:2px 0}#kepalaCetak p{margin:0;font-size:10pt}
@@ -59,6 +74,7 @@ dialog ul{list-style:none;margin:0;padding:0}dialog li{display:flex;flex-wrap:wr
  [data-l=Fail],.lajurFail{display:none}
 }
 </style>
+<style id=saiz>@page{size:A4 landscape;margin:12mm}</style>
 <nav><a href="/"><img src="/logo.png" alt="" width=44 height=44>APE</a><button id=keluar hidden>Log keluar</button></nav>
 <main>
 <form id=masuk><h1>Dashboard admin</h1><p class=nota>Guna akaun yang sama seperti Pentadbiran kelab.</p>
@@ -75,9 +91,9 @@ dialog ul{list-style:none;margin:0;padding:0}dialog li{display:flex;flex-wrap:wr
 <button class=btn2 id=csv>Muat turun CSV</button></div>
 <div id=kepalaCetak><img src="/logo.png" alt="" width=64 height=64><div><b>Kelab Memanah Tradisional Aura Panji Emas</b><h2></h2><p></p></div></div>
 <div id=jadual></div>
-<p class=nota style="margin-top:20px">Dashboard ini untuk melihat data sahaja. Untuk membuka kutipan yuran atau mengesahkan bayaran, guna <a href="/">Pentadbiran kelab</a> di bahagian bawah laman utama.</p>
+<p class=nota style="margin-top:20px">Tekan nama ahli untuk melihat borang, mengesahkan bayaran, merekodkan baucar, menjana kod akses atau mencetak resit dan kad.</p>
 </div></main>
-<dialog id=panel aria-label="Butiran ahli"></dialog>
+<dialog id=panel aria-label="Urus ahli"></dialog><div id=slip></div>
 <script>
 const $=id=>document.getElementById(id),pelayan='https://stvosxbkwmkinfauftjj.supabase.co',kunci='sb_publishable_70twad3JAMuzurXyjvjRbw_Gliy8QL9'
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -85,11 +101,11 @@ const pad=(p,n,l)=>p+String(n).padStart(l,'0'),mohon=m=>pad('MOHON',m.id,4),nomb
 const tarikh=x=>{const [y,b,h]=String(x).slice(0,10).split('-');return h+'/'+b+'/'+y}
 const masaKL=x=>new Date(x).toLocaleDateString('en-CA',{timeZone:'Asia/Kuala_Lumpur'})
 // Token hanya disimpan dalam memori: tutup atau muat semula halaman bermaksud log keluar.
-let token='',sesi=0,tamat,data=null,tab='ahli'
+let urus=null,token='',sesi=0,tamat,data=null,tab='ahli'
 
 async function hantar(laluan,badan,akses=token){
  const r=await fetch(pelayan+laluan,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json',apikey:kunci,...(akses&&{Authorization:'Bearer '+akses})},body:JSON.stringify(badan)})
- if(!r.ok)throw Object.assign(Error('Permintaan gagal.'),{status:r.status})
+ if(!r.ok){const x=await r.json().catch(()=>({}));throw Object.assign(Error(x.message||'Permintaan gagal.'),{status:r.status,kod:x.code})}
  return r.json()
 }
 const rpc=(nama,badan,akses)=>hantar('/rest/v1/rpc/'+nama,badan,akses)
@@ -98,7 +114,8 @@ function keluar(sebab=''){
  if(token)fetch(pelayan+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:kunci,Authorization:'Bearer '+token}}).catch(()=>{})
  token='';data=null;sesi++;clearTimeout(tamat)
  if($('panel').open)$('panel').close()
- for(const id of ['kad','jadual','panel','masa','amaran'])$(id).textContent=''
+ urus=null
+ for(const id of ['kad','jadual','panel','slip','masa','amaran'])$(id).textContent=''
  $('cari').value=$('kategori').value=$('status').value=''
  $('papan').hidden=$('keluar').hidden=true;$('masuk').hidden=false;$('ralat').textContent=sebab
 }
@@ -131,7 +148,7 @@ async function ambil(akses){
   const baki=(bayar.some(x=>x.jenis==='Pendaftaran'&&x.tahun===m.mula)?0:daftar)+tahunan*(akhir-m.mula+1-bayar.filter(x=>x.jenis==='Tahunan'&&x.tahun>=m.mula&&x.tahun<=akhir).length)
   return {...m,bayar,baki,borang:borang.get(m.id),resit:resit.filter(x=>x.ahli===m.id)}
  })
- return {buka:p.open,rujukan:p.ref,bayar:p.paid,resit,baucar,ahli,ikut:new Map(ahli.map(m=>[m.id,m])),masa:new Date()}
+ return {buka:p.open,tahun:p.year,kadar:p.rates,rujukan:p.ref,bayar:p.paid,resit,baucar,ahli,ikut:new Map(ahli.map(m=>[m.id,m])),masa:new Date()}
 }
 
 $('muat').onclick=async e=>{
@@ -187,17 +204,144 @@ document.querySelector('.tab').onclick=e=>{const t=e.target.dataset.t;if(!t)retu
 $('cari').oninput=$('kategori').onchange=$('status').onchange=senarai
 $('keluar').onclick=()=>keluar()
 
-function bukaPanel(m){
- const b=m.borang,p=$('panel')
+// Item yuran yang belum selesai, dengan peraturan tahun yang sama seperti ape.proses dan ape.kecuali.
+function tertunggak(m){
+ const [a,b]=data.kadar[m.kategori],hasil=[]
+ for(let y=m.mula;y<=Math.max(m.mula,data.tahun+1);y++){
+  if(!m.nombor&&y!==m.mula)continue
+  const ada=j=>m.bayar.some(p=>p.tahun===y&&p.jenis===j),d=y===m.mula&&!ada('Pendaftaran')?a:0,t=ada('Tahunan')?0:b
+  if(d||t)hasil.push({tahun:y,nilai:d+t,item:[...(d&&t?[['Kedua-dua',d+t]]:[]),...(d?[['Pendaftaran',d]]:[]),...(t?[['Tahunan',t]]:[])]})
+ }
+ return hasil
+}
+const namaYuran=j=>j==='Kedua-dua'?'Pendaftaran + Tahunan':j
+const kepala='<img src="/logo.png" alt="" width=72 height=72>',kelab='<h3>Kelab Memanah Tradisional Aura Panji Emas</h3>'
+const orang=m=>'<p><b>'+esc(m.nama)+'</b></p><p>'+nombor(m)+(m.nombor?' ('+mohon(m)+')':'')+' · Ahli '+m.kategori+'</p>'
+const slip={
+ kad:m=>kepala+'<small>Kad pengakuan ahli</small>'+kelab+orang(m)+'<p>Sejak '+m.mula+' · '+(m.kategori==='Remaja'?'Tidak layak':'Layak')+' mengundi dalam mesyuarat agung</p>',
+ resit:(m,id)=>{const p=m.bayar.find(x=>x.id===id);return kepala+'<small>Resit sementara · '+noResit(p)+'</small>'+kelab+orang(m)+'<p>Yuran '+p.jenis+' '+p.tahun+'</p><p><b>RM'+p.rm+'.00 · '+esc(p.kaedah)+'</b></p><p>Diterima oleh bendahari pada '+tarikh(p.tarikh)+'</p>'},
+ baucar:(m,id)=>{const v=data.baucar.find(x=>x.id===id);return kepala+'<small>Baucar pengecualian yuran · '+pad('VIP',v.id,4)+'</small>'+kelab+orang(m)+'<p>Yuran keahlian '+v.tahun+'</p><p><b>Nilai dikecualikan RM'+v.nilai+'.00 · Tiada bayaran diterima</b></p><p>Sebab · '+esc(v.sebab)+'</p><p>Diluluskan oleh '+esc(v.pelulus)+' pada '+tarikh(v.tarikh)+'</p>'}
+}
+function cetakSlip(m,apa){
+ const [jenis,id]=apa.split(':')
+ $('slip').innerHTML=slip[jenis](m,+id)
+ document.body.classList.add('slip');$('saiz').textContent='@page{size:A4 portrait;margin:15mm}'
+ addEventListener('afterprint',()=>{document.body.classList.remove('slip');$('slip').textContent='';$('saiz').textContent='@page{size:A4 landscape;margin:12mm}'},{once:true})
+ print()
+}
+
+function bukaPanel(m,pesan=''){
+ urus=m
+ const b=m.borang,p=$('panel'),hutang=tertunggak(m),wajib=hutang.length
  const fakta=[['Nombor permohonan',mohon(m)],['Nombor ahli',m.nombor?nombor(m):'Belum dijana'],['Kategori',m.kategori+(m.kategori==='Remaja'?' (tidak mengundi)':' (boleh mengundi)')],['Tahun mula',m.mula],['Telefon',m.tel],['Negeri',m.negeri],
   ...(b?[['No. kad pengenalan',b.ic.replace(/^(\d{6})(\d{2})(\d{4})$/,'$1-$2-$3')],['Tarikh lahir',tarikh(b.lahir)],['E-mel',b.emel],['Alamat',b.alamat],['Penjaga',b.penjaga],['Sekolah',b.sekolah],['Tanggungan bawah 18',b.tanggungan===null?null:b.tanggungan?'Ya':'Tidak']]:[])]
- p.innerHTML='<button class=tutup aria-label=Tutup>×</button><h2>'+esc(m.nama)+'</h2><p>'+statusAhli(m)+'</p><dl>'+fakta.filter(x=>x[1]!=null).map(x=>'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl>'
+ const cetakan=[...(m.nombor?[['Kad pengakuan ahli '+nombor(m),'','kad']]:[]),
+  ...m.bayar.filter(x=>!x.baucar).map(x=>['Resit '+noResit(x)+' · '+x.jenis+' '+x.tahun,'RM'+x.rm+' · '+esc(x.kaedah)+' · '+tarikh(x.tarikh),'resit:'+x.id]),
+  ...data.baucar.filter(v=>v.ahli===m.id).map(v=>['Baucar '+pad('VIP',v.id,4)+' · Yuran '+v.tahun,'RM'+v.nilai+' dikecualikan · '+esc(v.sebab)+' · '+esc(v.pelulus)+', '+tarikh(v.tarikh),'baucar:'+v.id])]
+ p.innerHTML='<button class=tutup aria-label=Tutup>×</button><h2>'+esc(m.nama)+'</h2><p>'+nombor(m)+' '+statusAhli(m)+(resitBaharu(m)?' '+lencana('tunggu','Resit baharu'):'')+'</p>'+(pesan&&'<p class=jaya role=status>'+pesan+'</p>')
+  +'<div class=dua><section><h3>Borang permohonan</h3><dl>'+fakta.filter(x=>x[1]!=null).map(x=>'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl>'
   +'<h3>Dokumen</h3><ul><li>Salinan IC atau surat beranak '+(adaDok(m)?'<button class=btn2 data-fail="'+esc(b.dokumen)+'">Buka dokumen</button>':statusDok(m))+'</li></ul>'
-  +'<h3>Resit yang dihantar</h3>'+(m.resit.length?'<ul>'+m.resit.map(r=>'<li><span>'+tarikh(r.tarikh)+' '+(r.baharu?lencana('tunggu','Belum disemak'):lencana('ok','Sudah disemak'))+'</span><button class=btn2 data-fail="'+esc(r.fail)+'">Buka resit</button></li>').join('')+'</ul>':'<p class=nota>Belum ada resit.</p>')
-  +'<h3>Bayaran</h3>'+(m.bayar.length?'<ul>'+m.bayar.map(x=>'<li><span>'+x.jenis+' '+x.tahun+' · '+esc(x.kaedah)+(x.baucar?' ('+noResit(x)+')':'')+' · '+tarikh(x.tarikh)+'</span><b>RM'+x.rm+'</b></li>').join('')+'</ul>':'<p class=nota>Belum ada bayaran.</p>')+data.baucar.filter(v=>v.ahli===m.id).map(v=>'<p class=nota>'+pad('VIP',v.id,4)+' · Yuran '+v.tahun+' bernilai RM'+v.nilai+' dikecualikan. '+esc(v.sebab)+'. Diluluskan oleh '+esc(v.pelulus)+' pada '+tarikh(v.tarikh)+'.</p>').join('')+'<p><b>Baki RM'+m.baki+'</b></p>'
- p.showModal();p.scrollTop=0
+  +'<h3>Kod akses Portal Ahli</h3><div id=kod><p class=nota>Jika ahli kehilangan kod, jana kod baharu. Kod lama akan terbatal.</p><p><button class=btn2 data-kod=tanya>Jana kod akses baharu</button></p></div></section>'
+  +'<section><h3>Yuran</h3><div class=yuran>'+(wajib?hutang.map(h=>'<p>'+h.tahun+' · belum selesai <b>RM'+h.nilai+'</b></p>').join(''):'<p>Semua yuran sudah selesai.</p>')+'</div>'
+  +'<h3>Resit yang dihantar ahli</h3>'+(m.resit.length?'<ul>'+m.resit.map(r=>'<li><span>'+tarikh(r.tarikh)+' '+(r.baharu?lencana('tunggu','Belum disemak'):lencana('ok','Sudah disemak'))+'</span><button class=btn2 data-fail="'+esc(r.fail)+'">Buka resit</button></li>').join('')+'</ul>':'<p class=nota>Belum ada resit.</p>')
+  +(wajib?'<h3>Rekod bayaran atau baucar</h3><div class=pilihan><button data-borang=bayar aria-pressed=false '+(data.buka?'':'disabled')+'><b>Wang sudah diterima</b><span>'+(data.buka?'Tunai atau DuitNow QR':'Kutipan yuran belum dibuka')+'</span></button><button data-borang=kecuali aria-pressed=false><b>Baucar VIP</b><span>Yuran dikecualikan, tiada wang diterima</span></button></div><div id=borang></div>':'')
+  +'<h3>Cetak</h3>'+(cetakan.length?'<ul>'+cetakan.map(c=>'<li><span>'+c[0]+(c[1]&&'<br><small class=nota>'+c[1]+'</small>')+'</span><button class=btn2 data-cetak="'+c[2]+'">Cetak</button></li>').join('')+'</ul>':'<p class=nota>Resit, baucar dan kad ahli keluar di sini selepas yuran direkodkan.</p>')+'</section></div>'
+ if(!p.open)p.showModal()
+ p.scrollTop=0
 }
-$('panel').onclick=e=>{if(e.target===$('panel')||e.target.className==='tutup')$('panel').close()}
+
+function bukaBorang(jenis){
+ for(const x of $('panel').querySelectorAll('[data-borang]'))x.setAttribute('aria-pressed',x.dataset.borang===jenis)
+ const hutang=tertunggak(urus),hari=masaKL(new Date()),medan=(l,n,a)=>'<label>'+l+'<input name='+n+' required '+a+'></label>'
+ $('borang').innerHTML='<form class="borang '+jenis+'" data-op='+jenis+'>'+(jenis==='bayar'
+  ?'<h4>Wang sudah diterima</h4><label>Yuran<select name=item>'+hutang.flatMap(h=>h.item.map(([j,v])=>'<option value="'+h.tahun+'|'+j+'|'+v+'">'+h.tahun+' · '+namaYuran(j)+' · RM'+v+'</option>')).join('')+'</select></label><label>Kaedah<select name=kaedah required><option value="">Pilih kaedah</option><option>DuitNow QR</option><option>Tunai</option></select></label>'+medan('Tarikh wang diterima','tarikh','type=date max='+hari)
+  :'<h4>Baucar VIP</h4><label>Tahun<select name=tahun>'+hutang.map(h=>'<option value="'+h.tahun+'">'+h.tahun+' · nilai RM'+h.nilai+'</option>').join('')+'</select></label>'+medan('Sebab','sebab','minlength=3 maxlength=200 value="Penghargaan atas jasa dan dedikasi MT"')+medan('Diluluskan oleh','pelulus','minlength=2 maxlength=120 value="Syafika (Presiden)"')+medan('Tarikh kelulusan','tarikh','type=date max='+hari))
+  +'<button class=btn>Semak dahulu</button></form><div id=semak></div>'
+}
+
+// Langkah kedua: tunjuk semula apa yang akan direkodkan, kerana rekod tidak boleh dipadam dari laman.
+let tunggu=null,sibuk=false
+function semakan(f){
+ const b=Object.fromEntries(new FormData(f)),op=f.dataset.op,m=urus
+ let baris,awas=''
+ if(op==='bayar'){
+  const [tahun,jenis,rm]=b.item.split('|');delete b.item;Object.assign(b,{tahun,jenis})
+  baris=[['Rekod','Wang diterima'],['Yuran',tahun+' · '+namaYuran(jenis)],['Jumlah','RM'+rm],['Kaedah',b.kaedah],['Tarikh',tarikh(b.tarikh)]]
+  if(b.kaedah==='DuitNow QR'&&!m.resit.length)awas='Ahli ini belum menghantar resit. Pastikan wang sudah masuk ke akaun. '
+ }else baris=[['Rekod','Baucar VIP, tiada wang diterima'],['Yuran',b.tahun+' · RM'+tertunggak(m).find(h=>h.tahun===+b.tahun).nilai+' dikecualikan'],['Sebab',b.sebab],['Diluluskan oleh',b.pelulus],['Tarikh kelulusan',tarikh(b.tarikh)]]
+ tunggu={op,b:{...b,id:m.id}}
+ f.hidden=true
+ $('semak').innerHTML='<div class="borang '+op+'"><h4>Betul?</h4><dl>'+[['Ahli',m.nama+' ('+nombor(m)+')'],...baris].map(x=>'<dt>'+x[0]+'</dt><dd><b>'+esc(x[1])+'</b></dd>').join('')+'</dl><p class=awas>'+awas+'Rekod ini tidak boleh dipadam dari laman.</p><p class=gagal role=alert></p><div class=aksi><button class=btn data-rekod=ya>'+(op==='bayar'?'Ya, wang sudah diterima':'Ya, rekod baucar')+'</button><button class=btn2 data-rekod=balik>Kembali dan ubah</button></div></div>'
+ $('semak').scrollIntoView({block:'nearest'})
+}
+// Ralat P0001 datang daripada pangkalan data dalam Bahasa Melayu. Ralat rangkaian: hasilnya tidak pasti, jadi minta semak dahulu.
+function sebabGagal(x){
+ if(x.kod==='P0001')return x.message
+ if(x.kod==='23505')return 'Yuran ini sudah direkodkan. Tutup dan tekan "Muat semula data".'
+ return x.status<500?'Gagal direkodkan (ralat '+(x.kod||x.status)+'). Tiada rekod ditambah.':'Sambungan terputus. Tutup dan tekan "Muat semula data" untuk menyemak sama ada rekod sudah masuk sebelum mencuba lagi.'
+}
+async function rekod(){
+ const s=sesi,{op,b}=tunggu,butang=[...$('semak').querySelectorAll('button')],id=urus.id,asal=urus.nombor
+ butang.forEach(x=>x.disabled=true);$('semak').querySelector('.gagal').textContent=''
+ sibuk=true
+ try{await rpc(op==='bayar'?'ape_sah_bayaran':'ape_kecuali',{b})}
+ catch(x){
+  sibuk=false
+  if(s!==sesi)return
+  if(x.status===401)return keluar('Sesi tamat dan rekod belum disimpan. Sila log masuk semula.')
+  const el=$('semak')?.querySelector('.gagal')||$('amaran')
+  el.textContent=sebabGagal(x);butang.forEach(x=>x.disabled=false);return
+ }
+ if(s!==sesi){sibuk=false;return}
+ tunggu=null
+ const apa=op==='bayar'?'Bayaran':'Baucar'
+ try{
+  const d=await ambil(token);if(s!==sesi)return
+  data=d;papar()
+  const m=d.ikut.get(id)
+  bukaPanel(m,apa+' sudah direkodkan.'+(!asal&&m.nombor?' Nombor ahli baharu: '+nombor(m)+'.':''))
+ }catch{
+  if(s!==sesi)return
+  $('panel').close();$('amaran').textContent=apa+' sudah direkodkan, tetapi paparan gagal dikemas kini. Tekan "Muat semula data" dan jangan rekodkan sekali lagi.'
+ }finally{sibuk=false}
+}
+
+let kodBelumSimpan=false
+const teksKod=k=>'Keahlian Aura Panji Emas (APE)\nRujukan: '+mohon(urus)+'\nKod akses: '+k+'\nPortal Ahli: '+location.origin
+async function kodAkses(b){
+ const el=$('kod'),langkah=b.dataset.kod
+ if(langkah==='tanya')return el.innerHTML='<p class=awas>Kod lama '+esc(urus.nama)+' tidak boleh digunakan lagi selepas ini.</p><p class=gagal role=alert></p><div class=aksi><button class=btn data-kod=jana>Ya, jana kod baharu</button><button class=btn2 data-kod=batal>Batal</button></div>'
+ if(langkah==='batal')return el.innerHTML='<p><button class=btn2 data-kod=tanya>Jana kod akses baharu</button></p>'
+ if(langkah==='jana'){
+  const s=sesi;b.disabled=true
+  try{
+   const {kod}=await rpc('ape_kod_baharu',{b:{id:urus.id}});if(s!==sesi)return
+   kodBelumSimpan=true
+   el.innerHTML='<p>Rujukan <b>'+mohon(urus)+'</b><br>Kod akses baharu</p><code>'+esc(kod)+'</code><div class=aksi><button class=btn data-kod=salin>Salin rujukan dan kod</button><button class=btn2 data-kod=fail>Simpan sebagai fail</button></div><p class=nota>Kod ini dipaparkan sekali sahaja. Hantar kepada ahli melalui telefon yang didaftarkan ('+esc(urus.tel)+').</p>'
+  }catch(x){if(s!==sesi)return;if(x.status===401)return keluar('Sesi tamat. Sila log masuk semula.');el.querySelector('.gagal').textContent=x.status?'Kod gagal dijana. Kod lama masih sah.':'Sambungan terputus. Jana sekali lagi kerana kod lama mungkin sudah terbatal.';b.disabled=false}
+  return
+ }
+ const teks=teksKod(el.querySelector('code').textContent)
+ if(langkah==='salin'){
+  try{await navigator.clipboard.writeText(teks);kodBelumSimpan=false;b.textContent='Sudah disalin ✓'}
+  catch{getSelection().selectAllChildren(el.querySelector('code'));b.textContent='Tekan Ctrl+C untuk menyalin kod'}
+ }else{muatTurun(teks,'text/plain','Kod-akses-'+mohon(urus)+'.txt');kodBelumSimpan=false}
+}
+function tutupPanel(){if(sibuk)return;if(kodBelumSimpan&&!confirm('Kod akses belum disalin atau disimpan, dan tidak akan dipaparkan lagi. Tutup juga?'))return;$('panel').close()}
+$('panel').oncancel=e=>{e.preventDefault();tutupPanel()}
+$('panel').onclose=()=>{kodBelumSimpan=false;tunggu=urus=null;$('panel').textContent=''}
+$('panel').onsubmit=e=>{e.preventDefault();semakan(e.target)}
+$('panel').onclick=e=>{
+ const b=e.target.closest('button'),d=b?.dataset
+ if(!b)return
+ if(b.className==='tutup')tutupPanel()
+ else if(d.borang)bukaBorang(d.borang)
+ else if(d.rekod==='ya')rekod()
+ else if(d.rekod==='balik'){tunggu=null;$('semak').textContent='';$('borang').querySelector('form').hidden=false}
+ else if(d.kod)kodAkses(b)
+ else if(d.cetak)cetakSlip(urus,d.cetak)
+}
+function muatTurun(teks,jenis,nama){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([teks],{type:jenis}));a.href=u;a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 document.addEventListener('click',async e=>{
  const b=e.target
  if(b.dataset?.id&&data)bukaPanel(data.ikut.get(+b.dataset.id))
@@ -221,7 +365,6 @@ $('csv').onclick=()=>{
  const b=baris(),sel=x=>{x=String(x??'');if(/^[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"'}
  const lajur=r=>r.filter(c=>c[0]!=='Fail')
  const teks='\ufeff'+[['Bil.',...lajur(b[0]).map(c=>c[0])].map(sel),...b.map((r,n)=>[n+1,...lajur(r).map(c=>c[2])].map(sel))].map(r=>r.join(',')).join('\r\n')
- const a=document.createElement('a'),u=URL.createObjectURL(new Blob([teks],{type:'text/csv'}))
- a.href=u;a.download='APE-'+tab+'-'+masaKL(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)
+ muatTurun(teks,'text/csv','APE-'+tab+'-'+masaKL(new Date())+'.csv')
 }
 </script></html>
