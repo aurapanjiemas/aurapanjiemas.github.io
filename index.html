@@ -110,7 +110,7 @@ async function join(c='Individu'){
  +field('nama','Nama penuh')
  +field('ic','No. kad pengenalan','text','inputmode=numeric placeholder="000000-00-0000" oninput="tarikhIC(this)"')
  +field('lahir','Tarikh lahir','date')
- +(remaja?field('penjaga','Nama ibu, ayah atau penjaga yang telah mendaftar sebagai Ahli Individu. Permohonan tidak akan dipertimbangkan jika penjaga belum memohon menjadi Ahli Individu.'):'')
+ +(remaja?field('penjaga','Nama ibu, ayah atau penjaga yang memberi kebenaran (tidak wajib menjadi ahli)'):'')
  +field('tel',remaja?'No. telefon Malaysia (boleh guna nombor penjaga)':'No. telefon Malaysia (satu nombor bagi setiap Ahli Individu)','tel')
  +field('emel',remaja?'E-mel perhubungan (selain daripada e-mel MOE)':'E-mel perhubungan','email')
  +'<label>Alamat rumah<textarea required name=alamat rows=3 minlength=5 maxlength=300></textarea></label>'
@@ -122,7 +122,7 @@ async function join(c='Individu'){
  +'<fieldset><legend>Pengakuan ahli</legend>'
  +tick('benar','Saya mengakui bahawa semua maklumat yang diberikan dalam borang ini adalah benar dan tepat. Pihak kelab boleh membatalkan keahlian saya sekiranya maklumat yang diberikan didapati tidak benar atau palsu.')
  +tick('patuh','Saya mengakui akan mematuhi semua undang-undang dan peraturan yang termaktub dalam Perlembagaan Kelab, termasuk pembayaran semua yuran berkaitan dan penglibatan dalam Mesyuarat Agung Tahunan Kelab.')
- +tick('izin',(remaja?'Saya, ibu bapa atau penjaga pemohon,':'Saya')+' bersetuju APE menyimpan maklumat dan salinan dokumen ini dalam Supabase bagi urusan keahlian dan yuran. Hubungi urus setia APE untuk semakan atau pembetulan.')
+ +tick('izin',(remaja?'Saya, ibu bapa atau penjaga pemohon, membenarkan pemohon menjadi Ahli Remaja APE dan':'Saya')+' bersetuju APE menyimpan maklumat dan salinan dokumen ini dalam Supabase bagi urusan keahlian dan yuran. Hubungi urus setia APE untuk semakan atau pembetulan.')
  +'</fieldset>','Hantar permohonan'))
 }
 function tarikhIC(el){
