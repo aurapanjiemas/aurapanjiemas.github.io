@@ -28,7 +28,7 @@ input,select{background:#fff;border:1px solid #b9ae91;border-radius:7px;padding:
 .tab{display:flex;gap:4px;border-bottom:1px solid #cdbf9e;margin-bottom:16px;overflow-x:auto}
 .tab button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;white-space:nowrap}
 .tab [aria-pressed=true]{border-color:#a56a12;font-weight:600}
-.tapis{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.tapis input{flex:1 1 180px}
+.tapis{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.tapis input{flex:1 1 180px;min-width:0}
 table{width:100%;border-collapse:collapse;background:#fffdf6;border:1px solid #d7c9aa}
 th{text-align:left;font-size:13px;color:#54685f;font-weight:600}th,td{padding:11px 14px;border-bottom:1px solid #e6dcc4;vertical-align:top}
 td.rm,th.rm{text-align:right;font-variant-numeric:tabular-nums}
@@ -84,7 +84,7 @@ dialog h2{font-size:30px;margin-bottom:6px}
 <div class=kepala><div><h1>Dashboard admin</h1><p class=nota id=masa></p></div><button class=btn2 id=muat>Muat semula data</button></div>
 <p id=amaran role=alert></p><div id=kad></div>
 <div class=tab><button data-t=ahli aria-pressed=true>Ahli dan permohonan</button><button data-t=bayaran aria-pressed=false>Bayaran</button><button data-t=resit aria-pressed=false>Resit</button></div>
-<div class=tapis><input id=cari type=search placeholder="Cari nama, nombor atau telefon" aria-label="Cari nama, nombor atau telefon">
+<div class=tapis><input id=cari type=search placeholder="Cari nama, nombor, telefon" aria-label="Cari nama, nombor atau telefon">
 <select id=kategori aria-label=Kategori><option value="">Semua kategori</option><option>Individu</option><option>Remaja</option></select>
 <select id=status aria-label=Status><option value="">Semua status</option><option value=ahli>Berdaftar</option><option value=mohon>Menunggu bayaran</option><option value=resit>Resit belum disemak</option><option value=dok>Tiada dokumen</option></select>
 <select id=susun aria-label=Susunan><option value=nombor>Susun: nombor ahli</option><option value=baharu>Susun: terbaharu dahulu</option><option value=nama>Susun: nama A–Z</option></select>
