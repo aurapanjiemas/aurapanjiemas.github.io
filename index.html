@@ -222,7 +222,18 @@ async function butiran(id,el){
   el.insertAdjacentHTML('afterend','<p>'+html+'</p>');el.remove()
  }catch(x){err.textContent=x.message;el.disabled=false}
 }
-function portal(){show('Portal Ahli',form('semak',field('id','Nombor permohonan atau ahli','text','placeholder="MOHON0001 atau APE00001"')+field('kod','Kod akses peribadi (32 aksara, bukan kata laluan e-mel)','text','autocomplete=off autocapitalize=off spellcheck=false')+'<p>Hilang kod? Minta urus setia APE menjana kod baharu.</p>','Semak keahlian dan yuran'))}
+// Butang muncul semula jika gagal. Jika e-mel belum disediakan di Supabase, tiada apa-apa dipaparkan semasa mendaftar.
+async function hantarEmel(id,kod,el,senyap){
+ el.textContent='Menghantar maklumat pendaftaran ke e-mel anda.'
+ const res=await fetch(endpoint+'/functions/v1/emel-pendaftaran',{method:'POST',headers:{'Content-Type':'application/json',apikey:publishable},body:JSON.stringify({id,kod})}).catch(()=>null)
+ const x=await res?.json().catch(()=>null)
+ if(res?.ok)return el.innerHTML='<b>Maklumat pendaftaran telah dihantar ke '+esc(x.emel)+'.</b> Semak juga folder Spam.'
+ if(x?.belum&&senyap)return el.textContent=''
+ el.textContent=x?.belum?'Penghantaran e-mel belum disediakan.':x?.ralat&&res.status===400?x.ralat:'E-mel gagal dihantar. '
+ if(!x?.belum&&res?.status!==400)butangEmel(id,kod,el,'Cuba hantar semula')
+}
+function butangEmel(id,kod,el,teks){const b=document.createElement('button');b.type='button';b.style.textDecoration='underline';b.textContent=teks;b.onclick=()=>hantarEmel(id,kod,el);el.append(b)}
+function portal(id=''){show('Portal Ahli',form('semak',field('id','Nombor permohonan atau ahli','text','placeholder="MOHON0001 atau APE00001" value="'+id+'"')+field('kod','Kod akses peribadi (32 aksara, bukan kata laluan e-mel)','text','autocomplete=off autocapitalize=off spellcheck=false')+'<p>Hilang kod? Minta urus setia APE menjana kod baharu.</p>','Semak keahlian dan yuran'))}
 
 const printBtn='<button onclick="cetak(this)">Cetak / Simpan PDF</button>'
 // Salinan slip diletakkan terus di bawah #view kerana gaya cetak menyembunyikan semua yang lain, termasuk rekod yang membalut slip.
@@ -292,15 +303,15 @@ box.onsubmit=async e=>{
  }
  let d=await api(op,b)
  if(session!==token||!box.open)return
- if(op==='daftar'){show('Permohonan diterima','<p><b>Simpan rujukan dan kod ini sekarang.</b> Anda memerlukannya untuk Portal Ahli, dan kod hanya dipaparkan sekali.</p>'+kotakKod(app(d),d.kod)+' Nombor APE dijana setelah yuran pendaftaran dan tahun pertama selesai.<p>'+fees.textContent+'</p><p id=muat></p><div id=bayaran></div>'+(b.tanggungan==='Ya'?'<p><b>Tanggungan anda belum didaftarkan.</b> Isi satu Borang Ahli Remaja bagi setiap anak atau tanggungan di bawah 18 tahun.</p><button class=btn onclick="join(\'Remaja\')">Daftar Ahli Remaja →</button>':''));if(fail)muatNaik(d.dokumen,fail);tunjukBayaran(app(d),d.kod)}
- else if(op==='semak'){show('Keahlian saya',status(d.m)+'<div id=bayaran></div>'+ledger(d,d.m));tunjukBayaran(b.id,b.kod);if(d.paid.some(p=>p.baucar))baucarSaya(b.id,b.kod,d.m)}
+ if(op==='daftar'){show('Permohonan diterima','<p><b>Simpan rujukan dan kod ini sekarang.</b> Anda memerlukannya untuk Portal Ahli, dan kod hanya dipaparkan sekali.</p>'+kotakKod(app(d),d.kod)+'<p id=emel role=status></p> Nombor APE dijana setelah yuran pendaftaran dan tahun pertama selesai.<p>'+fees.textContent+'</p><p id=muat></p><div id=bayaran></div>'+(b.tanggungan==='Ya'?'<p><b>Tanggungan anda belum didaftarkan.</b> Isi satu Borang Ahli Remaja bagi setiap anak atau tanggungan di bawah 18 tahun.</p><button class=btn onclick="join(\'Remaja\')">Daftar Ahli Remaja →</button>':''));if(fail)muatNaik(d.dokumen,fail);tunjukBayaran(app(d),d.kod);hantarEmel(app(d),d.kod,document.getElementById('emel'),true)}
+ else if(op==='semak'){show('Keahlian saya',status(d.m)+'<div id=bayaran></div>'+ledger(d,d.m)+'<p id=emel role=status></p>');tunjukBayaran(b.id,b.kod);butangEmel(b.id,b.kod,document.getElementById('emel'),'Hantar maklumat pendaftaran ke e-mel saya');if(d.paid.some(p=>p.baucar))baucarSaya(b.id,b.kod,d.m)}
  else{admin(d,b.id)}
  }catch(x){err.textContent=x.message}finally{f.querySelector('button').disabled=false}
 }
 const sub=document.querySelector('.sub')
 addEventListener('click',e=>{if(!sub.contains(e.target)||e.target.closest('a'))sub.open=false})
 addEventListener('keydown',e=>{if(e.key==='Escape')sub.open=false})
-const buka=()=>{const c={'#daftar-individu':'Individu','#daftar-remaja':'Remaja'}[location.hash];if(c)join(c)}
+const buka=()=>{const c={'#daftar-individu':'Individu','#daftar-remaja':'Remaja'}[location.hash],p=/^#bayar-(MOHON\d{4,10})$/.exec(location.hash);if(c)join(c);else if(p)portal(p[1])}
 onhashchange=buka;buka()
 </script></html>
 
