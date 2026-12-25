@@ -4,16 +4,19 @@
 
 begin;
 
+-- Nombor ahli tetap bagi setiap exco, diisi terus di Supabase bersama nama.
+alter table ape.baucar_tempah add column if not exists nombor_ahli int unique check (nombor_ahli between 1 and 10);
+
 create or replace function ape.nombor_baharu(ahli_id int) returns int
 language plpgsql volatile security definer set search_path = '' as $$
 declare
   v int;
 begin
   perform 1 from ape.tetapan where id for update;   -- satu nombor pada satu masa
-  if exists (select 1 from ape.ahli a join ape.baucar_tempah t on ape.kunci_nama(t.nama) = ape.kunci_nama(a.nama)
-             where a.id = ahli_id and a.kategori = 'Individu') then
-    select min(g) into v from generate_series(1, 10) g where not exists (select 1 from ape.ahli a where a.nombor = g);
-  end if;
+  select t.nombor_ahli into v from ape.ahli a join ape.baucar_tempah t on ape.kunci_nama(t.nama) = ape.kunci_nama(a.nama)
+   where a.id = ahli_id and a.kategori = 'Individu' and t.nombor_ahli is not null
+     and not exists (select 1 from ape.ahli x where x.nombor = t.nombor_ahli)
+   limit 1;
   if v is null then
     update ape.tetapan set terakhir = greatest(terakhir, 10, (select max(nombor) from ape.ahli)) + 1 where id returning terakhir into v;
   end if;
