@@ -87,6 +87,7 @@ dialog h2{font-size:30px;margin-bottom:6px}
 <div class=tapis><input id=cari type=search placeholder="Cari nama, nombor atau telefon" aria-label="Cari nama, nombor atau telefon">
 <select id=kategori aria-label=Kategori><option value="">Semua kategori</option><option>Individu</option><option>Remaja</option></select>
 <select id=status aria-label=Status><option value="">Semua status</option><option value=ahli>Berdaftar</option><option value=mohon>Menunggu bayaran</option><option value=resit>Resit belum disemak</option><option value=dok>Tiada dokumen</option></select>
+<select id=susun aria-label=Susunan><option value=nombor>Susun: nombor ahli</option><option value=baharu>Susun: terbaharu dahulu</option><option value=nama>Susun: nama A–Z</option></select>
 <button class=btn2 id=cetak>Cetak senarai</button>
 <button class=btn2 id=csv>Muat turun CSV</button></div>
 <div id=kepalaCetak><img src="/logo.png" alt="" width=64 height=64><div><b>Kelab Memanah Tradisional Aura Panji Emas</b><h2></h2><p></p></div></div>
@@ -187,21 +188,23 @@ function lulusTapis(m){
   &&(tab!=='ahli'||!s||(s==='ahli'?m.nombor:s==='mohon'?!m.nombor:s==='resit'?resitBaharu(m):!adaDok(m)))
 }
 // Baris jadual semasa: setiap lajur ialah [tajuk, HTML, nilai CSV, kelas].
+// Ahli tanpa nombor APE diletakkan di bawah, mengikut nombor permohonan.
+const susunan={nombor:(a,b)=>(a.nombor??Infinity)===(b.nombor??Infinity)?a.id-b.id:(a.nombor??Infinity)-(b.nombor??Infinity),baharu:(a,b)=>b.id-a.id,nama:(a,b)=>a.nama.localeCompare(b.nama,'ms')}
 function baris(){
- if(tab==='ahli')return data.ahli.filter(lulusTapis).map(m=>[['Nama',butang(m),m.nama],['Nombor',nombor(m),nombor(m)],['Kategori',m.kategori,m.kategori],['Telefon',esc(m.tel),m.tel],['Negeri',esc(m.negeri),m.negeri],
+ if(tab==='ahli')return data.ahli.filter(lulusTapis).sort(susunan[$('susun').value]).map(m=>[['Nama',butang(m),m.nama],['Nombor',nombor(m),nombor(m)],['Kategori',m.kategori,m.kategori],['Telefon',esc(m.tel),m.tel],['Negeri',esc(m.negeri),m.negeri],
   ['Dihantar',tarikh(masaKL(m.persetujuan)),masaKL(m.persetujuan)],['Status',statusAhli(m)+(resitBaharu(m)?' '+lencana('tunggu','Resit baharu'):''),m.nombor?'Berdaftar':'Menunggu bayaran'],['Dokumen',statusDok(m),adaDok(m)?'Ada':'Tiada'],['Baki (RM)',m.baki,m.baki,'rm']])
  if(tab==='bayaran')return data.bayar.filter(p=>data.ikut.has(p.ahli)&&lulusTapis(data.ikut.get(p.ahli))).sort((x,y)=>y.id-x.id).map(p=>{const m=data.ikut.get(p.ahli);return [['Nama',butang(m),m.nama],['Nombor',nombor(m),nombor(m)],['Resit atau baucar',noResit(p),noResit(p)],['Tarikh',tarikh(p.tarikh),p.tarikh],['Yuran',p.jenis+' '+p.tahun,p.jenis+' '+p.tahun],['Kaedah',esc(p.kaedah),p.kaedah],['Jumlah (RM)',p.rm,p.rm,'rm']]})
  return data.resit.filter(r=>data.ikut.has(r.ahli)&&lulusTapis(data.ikut.get(r.ahli))).slice().reverse().map(r=>{const m=data.ikut.get(r.ahli);return [['Nama',butang(m),m.nama],['Nombor',nombor(m),nombor(m)],['Dihantar',tarikh(r.tarikh)+' '+esc(r.tarikh.slice(11)),r.tarikh],['Semakan',r.baharu?lencana('tunggu','Belum disemak'):lencana('ok','Sudah disemak'),r.baharu?'Belum disemak':'Sudah disemak'],['Fail','<button class=btn2 data-fail="'+esc(r.fail)+'">Buka resit</button>','']]})
 }
 function senarai(){
- $('status').hidden=tab!=='ahli'
+ $('status').hidden=$('susun').hidden=tab!=='ahli'
  const b=baris(),ada={ahli:data.ahli,bayaran:data.bayar,resit:data.resit}[tab].length
  $('csv').disabled=$('cetak').disabled=!b.length
  $('jadual').innerHTML=b.length?'<table><thead><tr>'+'<th scope=col class=bil>Bil.</th>'+b[0].map(c=>'<th scope=col class="'+(c[0]==='Fail'?'lajurFail':c[3]||'')+'">'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+b.map((r,n)=>'<tr><td class=bil>'+(n+1)+'</td>'+r.map((c,i)=>'<td class="'+(c[3]||'')+'"'+(i?' data-l="'+c[0]+'"':'')+'>'+c[1]+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
   :'<p class=kosong>'+(ada?'Tiada rekod sepadan dengan carian atau tapisan.':{ahli:'Belum ada permohonan.',bayaran:'Belum ada bayaran direkodkan.',resit:'Belum ada resit dihantar.'}[tab])+'</p>'
 }
 document.querySelector('.tab').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;for(const b of e.currentTarget.children)b.setAttribute('aria-pressed',b===e.target);senarai()}
-$('cari').oninput=$('kategori').onchange=$('status').onchange=senarai
+$('cari').oninput=$('kategori').onchange=$('status').onchange=$('susun').onchange=senarai
 $('keluar').onclick=()=>keluar()
 
 // Item yuran yang belum selesai, dengan peraturan tahun yang sama seperti ape.proses dan ape.kecuali.
@@ -355,7 +358,7 @@ document.addEventListener('click',async e=>{
 
 // Cetakan mengikut tab dan tapisan semasa.
 $('cetak').onclick=()=>{
- const pilih=id=>$(id).value?$(id).selectedOptions[0].text:'',tapisan=[pilih('kategori'),tab==='ahli'?pilih('status'):'',$('cari').value.trim()&&'Carian "'+$('cari').value.trim()+'"'].filter(Boolean)
+ const pilih=id=>$(id).value?$(id).selectedOptions[0].text:'',tapisan=[pilih('kategori'),tab==='ahli'?pilih('status'):'',tab==='ahli'?pilih('susun'):'',$('cari').value.trim()&&'Carian "'+$('cari').value.trim()+'"'].filter(Boolean)
  $('kepalaCetak').querySelector('h2').textContent={ahli:'Senarai ahli dan permohonan',bayaran:'Senarai bayaran',resit:'Senarai resit'}[tab]
  $('kepalaCetak').querySelector('p').textContent=[...tapisan,baris().length+' rekod','Data setakat '+data.masa.toLocaleString('ms-MY',{timeZone:'Asia/Kuala_Lumpur',dateStyle:'medium',timeStyle:'short'})].join(' · ')
  print()
