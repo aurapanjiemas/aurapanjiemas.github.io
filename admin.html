@@ -3,7 +3,7 @@
 <link rel=icon href="/logo.png"><title>Dashboard admin · Aura Panji Emas</title>
 <!-- Halaman ini tidak mengandungi data. Semua data datang daripada Supabase selepas log masuk,
      dan fungsi pangkalan data (ape.proses, ape.butiran, ape.senarai_resit, ape.senarai_baucar,
-     ape.sah_bayaran, ape.kecuali, ape.kod_baharu) menyemak akses di sebelah pelayan. -->
+     ape.sah_bayaran, ape.kecuali, ape.kod_baharu, ape.resit_admin) menyemak akses di sebelah pelayan. -->
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#f8f5ec;color:#132f26;font:16px/1.5 system-ui}
@@ -48,7 +48,7 @@ dialog h2{font-size:30px;margin-bottom:6px}
 .pilihan [aria-pressed=true]{border-color:#0f5a42;background:#eef6f0}.pilihan [data-borang=kecuali][aria-pressed=true]{border-color:#a56a12;background:#fdf4de}
 .borang{border:2px solid #0f5a42;border-radius:12px;padding:6px 18px 18px;margin-bottom:14px}.borang.kecuali{border-color:#a56a12}
 .borang h4{font:600 17px system-ui;margin:12px 0 0}.borang select{display:block;width:100%;margin-top:5px}.borang dl{grid-template-columns:130px 1fr;margin:12px 0}
-.awas{background:#fbe6b8;border-radius:8px;padding:10px 12px;font-size:14px;margin:12px 0}.jaya{background:#d9ecdf;border-radius:8px;padding:12px 14px;font-weight:600}
+#slipadmin{margin-top:12px}#slipadmin{margin-top:12px}.tanda{display:flex;align-items:center;gap:10px}.tanda input{width:20px;min-height:20px;margin:0}.awas{background:#fbe6b8;border-radius:8px;padding:10px 12px;font-size:14px;margin:12px 0}.jaya{background:#d9ecdf;border-radius:8px;padding:12px 14px;font-weight:600}
 .gagal{color:#9b1c1c;font-weight:600}.gagal:empty{display:none}.aksi{display:flex;flex-wrap:wrap;gap:10px}
 #kod code{display:block;font-size:17px;overflow-wrap:anywhere;margin:6px 0 12px;user-select:all}
 #slip{display:none}
@@ -234,7 +234,7 @@ function cetakSlip(m,apa){
 }
 
 function bukaPanel(m,pesan=''){
- urus=m
+ urus=m;kodBelumSimpan=false
  const b=m.borang,p=$('panel'),hutang=tertunggak(m),wajib=hutang.length
  const fakta=[['Nombor permohonan',mohon(m)],['Nombor ahli',m.nombor?nombor(m):'Belum dijana'],['Kategori',m.kategori+(m.kategori==='Remaja'?' (tidak mengundi)':' (boleh mengundi)')],['Tahun mula',m.mula],['Telefon',m.tel],['Negeri',m.negeri],
   ...(b?[['No. kad pengenalan',b.ic.replace(/^(\d{6})(\d{2})(\d{4})$/,'$1-$2-$3')],['Tarikh lahir',tarikh(b.lahir)],['E-mel',b.emel],['Alamat',b.alamat],['Penjaga',b.penjaga],['Sekolah',b.sekolah],['Tanggungan bawah 18',b.tanggungan===null?null:b.tanggungan?'Ya':'Tidak']]:[])]
@@ -246,7 +246,8 @@ function bukaPanel(m,pesan=''){
   +'<h3>Dokumen</h3><ul><li>Salinan IC atau surat beranak '+(adaDok(m)?'<button class=btn2 data-fail="'+esc(b.dokumen)+'">Buka dokumen</button>':statusDok(m))+'</li></ul>'
   +'<h3>Kod akses Portal Ahli</h3><div id=kod><p class=nota>Jika ahli kehilangan kod, jana kod baharu. Kod lama akan terbatal.</p><p><button class=btn2 data-kod=tanya>Jana kod akses baharu</button></p></div></section>'
   +'<section><h3>Yuran</h3><div class=yuran>'+(wajib?hutang.map(h=>'<p>'+h.tahun+' · belum selesai <b>RM'+h.nilai+'</b></p>').join(''):'<p>Semua yuran sudah selesai.</p>')+'</div>'
-  +'<h3>Resit yang dihantar ahli</h3>'+(m.resit.length?'<ul>'+m.resit.map(r=>'<li><span>'+tarikh(r.tarikh)+' '+(r.baharu?lencana('tunggu','Belum disemak'):lencana('ok','Sudah disemak'))+'</span><button class=btn2 data-fail="'+esc(r.fail)+'">Buka resit</button></li>').join('')+'</ul>':'<p class=nota>Belum ada resit.</p>')
+  +'<h3>Slip bayaran daripada ahli</h3>'+(m.resit.length?'<ul>'+m.resit.map(r=>'<li><span>'+tarikh(r.tarikh)+(r.admin?' · dimuat naik admin':'')+' '+(r.baharu?lencana('tunggu','Belum disemak'):lencana('ok','Sudah disemak'))+'</span><button class=btn2 data-fail="'+esc(r.fail)+'">Buka resit</button></li>').join('')+'</ul>':'<p class=nota>Belum ada slip.</p>')
+  +'<div id=slipadmin><p><button class=btn2 data-slip=buka>Muat naik slip bagi pihak ahli</button></p></div>'
   +(wajib?'<h3>Rekod bayaran atau baucar</h3><div class=pilihan><button data-borang=bayar aria-pressed=false '+(data.buka?'':'disabled')+'><b>Wang sudah diterima</b><span>'+(data.buka?'Tunai atau DuitNow QR':'Kutipan yuran belum dibuka')+'</span></button><button data-borang=kecuali aria-pressed=false><b>Baucar VIP</b><span>Yuran dikecualikan, tiada wang diterima</span></button></div><div id=borang></div>':'')
   +'<h3>Cetak</h3>'+(cetakan.length?'<ul>'+cetakan.map(c=>'<li><span>'+c[0]+(c[1]&&'<br><small class=nota>'+c[1]+'</small>')+'</span><button class=btn2 data-cetak="'+c[2]+'">Cetak</button></li>').join('')+'</ul>':'<p class=nota>Resit, baucar dan kad ahli keluar di sini selepas yuran direkodkan.</p>')+'</section></div>'
  if(!p.open)p.showModal()
@@ -284,6 +285,7 @@ function sebabGagal(x){
  return x.status<500?'Gagal direkodkan (ralat '+(x.kod||x.status)+'). Tiada rekod ditambah.':'Sambungan terputus. Tutup dan tekan "Muat semula data" untuk menyemak sama ada rekod sudah masuk sebelum mencuba lagi.'
 }
 async function rekod(){
+ if(sibuk||!kodSelamat())return
  const s=sesi,{op,b}=tunggu,butang=[...$('semak').querySelectorAll('button')],id=urus.id,asal=urus.nombor
  butang.forEach(x=>x.disabled=true);$('semak').querySelector('.gagal').textContent=''
  sibuk=true
@@ -330,10 +332,47 @@ async function kodAkses(b){
   catch{getSelection().selectAllChildren(el.querySelector('code'));b.textContent='Tekan Ctrl+C untuk menyalin kod'}
  }else{muatTurun(teks,'text/plain','Kod-akses-'+mohon(urus)+'.txt');kodBelumSimpan=false}
 }
-function tutupPanel(){if(sibuk)return;if(kodBelumSimpan&&!confirm('Kod akses belum disalin atau disimpan, dan tidak akan dipaparkan lagi. Tutup juga?'))return;$('panel').close()}
+const kodSelamat=()=>!kodBelumSimpan||confirm('Kod akses belum disalin atau disimpan, dan tidak akan dipaparkan lagi. Teruskan juga?')
+function tutupPanel(){if(!sibuk&&kodSelamat())$('panel').close()}
+
+// Slip yang diterima di luar laman, contohnya melalui WhatsApp. Ini menyimpan fail sahaja, bukan merekodkan bayaran.
+function borangSlip(buka){
+ const ada=urus.bayar.some(x=>x.rm>0)
+ $('slipadmin').innerHTML=buka?'<form class=borang data-op=slip><h4>Muat naik slip bagi pihak ahli</h4><label>Fail JPG, PNG, WebP atau PDF, maksimum 10 MB<input type=file name=fail required accept="image/jpeg,image/png,image/webp,application/pdf"></label>'
+  +(ada?'<label class=tanda><input type=checkbox name=disemak '+(urus.resit.length?'':'checked')+'> Slip ini untuk bayaran yang sudah direkodkan</label>':'')
+  +'<p class=awas>Ini menyimpan slip sahaja. Bayaran '+(ada?'baharu ':'')+'masih perlu direkodkan secara berasingan.</p><p class=gagal role=alert></p><div class=aksi><button class=btn>Simpan slip</button><button type=button class=btn2 data-slip=batal>Batal</button></div></form>'
+  :'<p><button class=btn2 data-slip=buka>Muat naik slip bagi pihak ahli</button></p>'
+}
+async function simpanSlip(f){
+ const s=sesi,id=urus.id,fail=f.fail.files[0],ralat=f.querySelector('.gagal'),butang=[...f.querySelectorAll('button')],simpan=butang[0]
+ ralat.textContent=''
+ if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(fail.type))return ralat.textContent='Fail mesti JPG, PNG, WebP atau PDF.'
+ if(fail.size>10485760)return ralat.textContent='Fail melebihi 10 MB.'
+ if(sibuk||!kodSelamat())return
+ sibuk=true;butang.forEach(x=>x.disabled=true);simpan.textContent='Memuat naik...'
+ try{
+  const {fail:nama}=await rpc('ape_resit_admin',{b:{id,disemak:!!f.disemak?.checked}})
+  const r=await fetch(pelayan+'/storage/v1/object/ape-dokumen/'+nama,{method:'POST',headers:{apikey:kunci,Authorization:'Bearer '+token,'Content-Type':fail.type},body:fail})
+  if(!r.ok)throw Object.assign(Error('Fail gagal dimuat naik.'),{status:r.status})
+ }catch(x){
+  sibuk=false
+  if(s!==sesi)return
+  if(x.status===401)return keluar('Sesi tamat dan slip belum disimpan. Sila log masuk semula.')
+  ralat.textContent=x.kod==='P0001'?x.message:'Slip gagal disimpan. Semak sambungan dan cuba lagi.'
+  butang.forEach(x=>x.disabled=false);simpan.textContent='Simpan slip';return
+ }
+ try{
+  if(s!==sesi)return
+  const d=await ambil(token);if(s!==sesi)return
+  data=d;papar();bukaPanel(d.ikut.get(id),'Slip sudah disimpan.')
+ }catch{
+  if(s!==sesi)return
+  $('panel').close();$('amaran').textContent='Slip sudah disimpan, tetapi paparan gagal dikemas kini. Tekan "Muat semula data".'
+ }finally{sibuk=false}
+}
 $('panel').oncancel=e=>{e.preventDefault();tutupPanel()}
 $('panel').onclose=()=>{kodBelumSimpan=false;tunggu=urus=null;$('panel').textContent=''}
-$('panel').onsubmit=e=>{e.preventDefault();semakan(e.target)}
+$('panel').onsubmit=e=>{e.preventDefault();e.target.dataset.op==='slip'?simpanSlip(e.target):semakan(e.target)}
 $('panel').onclick=e=>{
  const b=e.target.closest('button'),d=b?.dataset
  if(!b)return
@@ -341,6 +380,7 @@ $('panel').onclick=e=>{
  else if(d.borang)bukaBorang(d.borang)
  else if(d.rekod==='ya')rekod()
  else if(d.rekod==='balik'){tunggu=null;$('semak').textContent='';$('borang').querySelector('form').hidden=false}
+ else if(d.slip)borangSlip(d.slip==='buka')
  else if(d.kod)kodAkses(b)
  else if(d.cetak)cetakSlip(urus,d.cetak)
 }
