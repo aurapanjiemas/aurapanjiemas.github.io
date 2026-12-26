@@ -12,12 +12,14 @@ section{padding-block:44px}section+section{border-top:1px solid #d7c9aa}.dua{dis
 ul,ol{margin:0;padding-left:20px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px 9px 0;border-top:1px solid #e6dcc4;vertical-align:top}thead th{border:0;font-size:14px;color:#7d531b}
 .amaran{background:#7c1f1a;color:#fff;border-radius:14px;padding:18px 22px;margin:24px 0 0}
 @media(max-width:800px){nav,header,section,footer{padding-inline:20px}.dua{grid-template-columns:1fr}.kad{padding:18px}.masa>li{grid-template-columns:78px 1fr}.btn{width:100%;text-align:center}section{padding-block:34px}}
+#skor:empty{display:none}#skor{margin-bottom:20px}.skor{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #e6dcc4;padding:12px 0}.skor b{display:block}.skor small{display:block;font-size:14px;color:#5b5a48}.skor>div:last-child{text-align:right;white-space:nowrap}.skor .jum{font:700 26px/1.1 Georgia;color:#7d531b}
 </style>
 <nav><a class=logo href="/"><img src="/logo.png" alt="" width=44 height=44>APE</a><a href="/">← Laman utama</a></nav>
 <header><h1>KMTKEDAH 2027</h1><p class=bila>Sabtu, 26 Disember 2026 · Pendaftaran 8.00 pagi</p><p>Kejohanan Memanah Tradisional Negeri Kedah, di Lapang Sasar Memanah KMT Kelisa Ria.</p>
-<div class=btns><a class=btn href="https://www.ianseo.net/Details.php?toid=31872">Keputusan LIVE di Ianseo ↗</a><a class="btn garis" href="#ape">Pemanah APE</a><a class="btn garis" href="#tentatif">Tentatif</a><a class="btn garis" href="#markah">Pemarkahan</a><a class="btn garis" href="#kemudahan">Parkir, makanan, tandas</a></div></header>
+<div class=btns><a class=btn href="#keputusan">Keputusan live pemanah APE</a><a class="btn garis" href="#ape">Pemanah APE</a><a class="btn garis" href="#tentatif">Tentatif</a><a class="btn garis" href="#markah">Pemarkahan</a><a class="btn garis" href="#kemudahan">Parkir, makanan, tandas</a></div></header>
 
-<section id=keputusan><h2>Keputusan</h2><div class=kad><p>Keputusan individu dan pasukan dikemas kini oleh penganjur di Ianseo pada hari pertandingan. Buka pautan ini, kemudian pilih <b>Individual</b> atau <b>Team</b> di bahagian <b>Result</b>.</p><p><a class=btn href="https://www.ianseo.net/Details.php?toid=31872">Buka keputusan di Ianseo ↗</a></p></div></section>
+<section id=keputusan><h2>Keputusan live pemanah APE</h2><p id=kemas role=status>Memuatkan keputusan…</p><div id=skor class=dua></div>
+<p>Keputusan diambil daripada Ianseo dan dikemas kini sendiri setiap minit selepas penganjur memuat naik skor. Keputusan rasmi ialah keputusan yang diumumkan oleh penganjur.</p><p><a class=btn href="https://www.ianseo.net/Details.php?toid=31872">Lihat semua peserta di Ianseo ↗</a></p></section>
 
 <section id=sebelum><h2>Sebelum bertanding</h2><div class=dua>
 <div class=kad><h3>Pasang Ianseo NG</h3><p>Setiap sasaran <b>mesti</b> ada satu telefon dengan aplikasi Ianseo NG terbaru dan capaian internet.</p><p><a href="https://play.google.com/store/apps/details?id=net.ianseo.scorekeeperng">Muat turun di Play Store ↗</a></p></div>
@@ -63,4 +65,27 @@ ul,ol{margin:0;padding-left:20px}table{width:100%;border-collapse:collapse}th,td
 <div class=kad><h3>Makanan dan minuman</h3><p>Makan tengah hari disediakan untuk sesi pagi dan petang. Air minuman <i>free flow</i> disediakan.</p></div>
 <div class=kad><h3>Tandas</h3><p>Gunakan tandas Masjid Kariah Taman Kelisa Ria (masjid baru), 300 meter dari tempat memanah. Motosikal disediakan untuk ke sana.</p><p><a href="https://maps.app.goo.gl/5DUoanG91L81ygSH7?g_st=awb">Buka lokasi masjid di Google Maps ↗</a></p></div></div></section>
 <script src="/atas.js" defer></script>
-<footer>© Aura Panji Emas <a href="/">Laman utama APE</a></footer></html>
+<footer>© Aura Panji Emas <a href="/">Laman utama APE</a></footer>
+<script>
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const el=id=>document.getElementById(id)
+const jam=t=>new Date(t).toLocaleTimeString('ms-MY',{timeZone:'Asia/Kuala_Lumpur',hour:'numeric',minute:'2-digit'})
+const tempat=x=>typeof x.kedudukan==='number'?'Kedudukan '+x.kedudukan+'/'+x.bil:esc(x.kedudukan)
+const kad=(tajuk,isi)=>'<div class=kad><h3>'+esc(tajuk)+'</h3>'+isi+'</div>'
+const baris=(nama,x,nota)=>'<div class=skor><div><b>'+esc(nama)+'</b>'+tempat(x)+(nota?'<small>'+nota+'</small>':'')+'</div><div><span class=jum>'+(x.jumlah??'–')+'</span><small>'+(x.anak?x.anak+' anak panah':'mata')+'</small></div></div>'
+let ada=false
+async function keputusan(){
+ try{
+  const r=await fetch('https://stvosxbkwmkinfauftjj.supabase.co/functions/v1/keputusan-kmt',{cache:'no-store'})
+  if(!r.ok)throw Error(r.status)
+  const d=await r.json(),kelas={}
+  for(const x of d.individu.sort((a,b)=>a.kedudukan-b.kedudukan))(kelas[x.kelas]??=[]).push(x)
+  ada=d.individu.length+d.pasukan.length>0
+  el('skor').innerHTML=Object.keys(kelas).sort().map(k=>kad(k,kelas[k].map(x=>baris(x.nama,x,x.pusingan.map(p=>esc(p.n)+': '+(p.s||'–')).join(' · '))).join(''))).join('')
+   +(d.pasukan.length?kad('Pasukan APE',d.pasukan.map(x=>baris(x.kelas,x)).join('')):'')
+  el('kemas').textContent=ada?(d.kemas?'Skor di Ianseo dikemas kini '+jam(d.kemas)+'. ':'')+'Disemak '+jam(d.semak)+'.':'Belum ada skor pemanah APE di Ianseo. Skor akan muncul di sini sebaik sahaja penganjur memuat naiknya. Disemak '+jam(d.semak)+'.'
+ }catch{el('kemas').textContent=ada?'Sambungan terputus. Skor di bawah mungkin bukan yang terbaru.':'Keputusan tidak dapat dimuatkan sekarang. Halaman ini akan cuba lagi sebentar lagi.'}
+}
+keputusan();setInterval(()=>{if(!document.hidden)keputusan()},60000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)keputusan()})
+</script></html>
