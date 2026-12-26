@@ -24,14 +24,14 @@ export function baca(html) {
   }
   const individu = [], pasukan = []
   for (const j of jadual) {
-    const kelas = j.tajuk.replace(/\s*\[.*$/, ''), anak = +(j.tajuk.match(/After (\d+) Arrows/i)?.[1] ?? 0)
+    const kelas = nama(j.tajuk.replace(/\s*\[.*$/, '').replace(/^TRADISIONAL - /i, '')), anak = +(j.tajuk.match(/After (\d+) Arrows/i)?.[1] ?? 0)
     const iJumlah = j.lajur.findIndex((x) => /^tot/i.test(x))
     for (const td of j.baris) {
       const iKelab = td.findIndex((x) => KELAB.test(x))
       const asas = { kelas, anak, bil: j.bil, kedudukan: nombor(td[0]) ?? td[0], jumlah: iJumlah < 0 ? null : nombor(td[iJumlah]) }
       if (iKelab === 1) { pasukan.push(asas); continue }
       const pusingan = iJumlah < 0 ? [] : td.slice(iKelab + 1, iJumlah)
-        .map((s, i) => ({ n: j.lajur[iKelab + 1 + i].replace(/\s+/g, ''), s: nombor(s) })).filter((p) => p.n && p.s !== null)
+        .map((s, i) => ({ n: j.lajur[iKelab + 1 + i].replace(/\s+/g, ''), s: nombor(s) })).filter((p) => /[a-z]/i.test(p.n) && p.s !== null)
       individu.push({ nama: nama(td[iKelab - 1]), ...asas, pusingan })
     }
   }
@@ -47,7 +47,7 @@ async function ambil(url) {
 async function kumpul() {
   const butiran = await ambil(ASAS + '/Details.php?toid=' + TOID)
   const fail = [...new Set([...butiran.matchAll(new RegExp('/TourData/\\d+/' + TOID + '/((?:IC|TC|IQ|TQ)\\w*)\\.php', 'g'))].map((m) => m[0]))]
-  const masa = [...butiran.matchAll(/\/(?:IC|TC|IQ|TQ)\w*\.pdf\?time=(20\d\d-\d\d-\d\d)(?:\+|%20)(\d\d)%3A(\d\d)%3A(\d\d)/g)].map((m) => `${m[1]}T${m[2]}:${m[3]}:${m[4]}Z`).sort()
+  const masa = [...butiran.matchAll(/\/(?:IC|IQ)\w*\.pdf\?time=(20\d\d-\d\d-\d\d)(?:\+|%20)(\d\d)%3A(\d\d)%3A(\d\d)/g)].map((m) => `${m[1]}T${m[2]}:${m[3]}:${m[4]}Z`).sort()
   const semua = (await Promise.all(fail.map((f) => ambil(ASAS + f)))).map(baca)
   // Pemanah yang sama boleh muncul dalam senarai kelas dan senarai acara: simpan rekod dengan anak panah terbanyak.
   const pilih = (senarai, kunci) => {
@@ -62,7 +62,7 @@ async function kumpul() {
     kemas: kemas && new Date(kemas).toISOString(),
     semak: new Date().toISOString(),
     individu: pilih(semua.flatMap((x) => x.individu), (x) => x.nama),
-    pasukan: pilih(semua.flatMap((x) => x.pasukan), (x) => x.kelas.replace(/^.* - /, '').toLowerCase()),
+    pasukan: pilih(semua.flatMap((x) => x.pasukan), (x) => x.kelas),
   }
 }
 
