@@ -87,8 +87,8 @@ set(main);papar()
 <script>
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const num=(prefix,id)=>prefix+String(id).padStart(prefix==='APE'?5:4,'0'),app=m=>num('MOHON',m.id),no=m=>m.nombor?num('APE',m.nombor):app(m)
-let key='',info,session=0,akses=null
-box.onclose=()=>{session++;if(key)fetch(endpoint+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+key}}).catch(()=>{});key='';akses=null;view.innerHTML=''}
+let key='',info,session=0,akses=null,aksesSenarai=null
+box.onclose=()=>{session++;if(key)fetch(endpoint+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+key}}).catch(()=>{});key='';akses=aksesSenarai=null;view.innerHTML=''}
 function show(title,html){view.innerHTML='<h2>'+title+'</h2>'+html;err.textContent='';if(!box.open)box.showModal();box.scrollTop=0}
 const endpoint='https://stvosxbkwmkinfauftjj.supabase.co',publishable='sb_publishable_70twad3JAMuzurXyjvjRbw_Gliy8QL9'
 async function api(op,data={}){
@@ -231,6 +231,7 @@ async function kodBaharu(id,el){
   el.insertAdjacentHTML('afterend',kotakKod(num('MOHON',id),kod)+'<p>Hantar kod ini hanya kepada ahli, melalui telefon yang didaftarkan.</p>')
  }catch(x){err.textContent=x.message}finally{el.disabled=false}
 }
+function bukaSenarai(){try{sessionStorage.setItem('ape-senarai',JSON.stringify(aksesSenarai))}catch{}location.href='/senarai-ahli.html'}
 function tutup(){if(!kodSelamat())return;if(!diisi()||confirm('Tutup borang? Maklumat yang diisi akan hilang.'))box.close()}
 box.oncancel=e=>{e.preventDefault();tutup()}
 async function butiran(id,el){
@@ -330,7 +331,7 @@ box.onsubmit=async e=>{
  let d=await api(op,b)
  if(session!==token||!box.open)return
  if(op==='daftar'){show('Permohonan diterima','<p><b>Simpan rujukan dan kod ini sekarang.</b> Anda memerlukannya untuk Portal Ahli, dan kod hanya dipaparkan sekali.</p>'+kotakKod(app(d),d.kod)+'<p id=emel role=status></p> Nombor APE dijana setelah yuran pendaftaran dan tahun pertama selesai.<p>'+fees.textContent+'</p><p id=muat></p><div id=bayaran></div>'+(b.tanggungan==='Ya'?'<p><b>Tanggungan anda belum didaftarkan.</b> Isi satu Borang Ahli Remaja bagi setiap anak atau tanggungan di bawah 18 tahun.</p><button class=btn onclick="join(\'Remaja\')">Daftar Ahli Remaja →</button>':''));if(fail)muatNaik(d.dokumen,fail);tunjukBayaran(app(d),d.kod);hantarEmel(app(d),d.kod,document.getElementById('emel'),true)}
- else if(op==='semak'){show('Keahlian saya',status(d.m)+'<div id=bayaran></div>'+ledger(d,d.m)+'<p id=emel role=status></p>');tunjukBayaran(b.id,b.kod);butangEmel(b.id,b.kod,document.getElementById('emel'),'Hantar maklumat pendaftaran ke e-mel saya');if(d.paid.some(p=>p.baucar))baucarSaya(b.id,b.kod,d.m)}
+ else if(op==='semak'){show('Keahlian saya',status(d.m)+(d.m.nombor?'<p><button class=btn onclick="bukaSenarai()">Lihat senarai ahli</button></p>':'')+'<div id=bayaran></div>'+ledger(d,d.m)+'<p id=emel role=status></p>');aksesSenarai={id:b.id,kod:b.kod};tunjukBayaran(b.id,b.kod);butangEmel(b.id,b.kod,document.getElementById('emel'),'Hantar maklumat pendaftaran ke e-mel saya');if(d.paid.some(p=>p.baucar))baucarSaya(b.id,b.kod,d.m)}
  else{admin(d,b.id)}
  }catch(x){err.textContent=x.message}finally{f.querySelector('button').disabled=false}
 }

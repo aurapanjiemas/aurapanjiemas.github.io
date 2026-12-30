@@ -8,17 +8,20 @@ header{background:#0d3329;color:#fff;padding-block:clamp(28px,4vw,52px)}h1{font:
 section{flex:1;padding-block:32px 48px}.alat{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px}label{font-size:14px;font-weight:600}input,select{display:block;width:100%;min-height:48px;padding:10px 12px;margin-top:4px;border:1px solid #8b8a74;border-radius:7px;background:#fffdf6;color:inherit;font:inherit}
 :focus-visible{outline:3px solid #b57a1e;outline-offset:2px}#kira{margin:20px 0 8px}
 table{width:100%;border-collapse:collapse;background:#fffdf6;border:1px solid #d7c9aa}th,td{text-align:left;padding:12px 14px;border-top:1px solid #e6dcc4;vertical-align:top}thead th{font-size:14px;color:#7d531b;border:0}td{overflow-wrap:anywhere}.bil,.no{white-space:nowrap;font-variant-numeric:tabular-nums}.nama{font-weight:600}.belum{color:#97301f;font-weight:600}[hidden]{display:none!important}
-#cuba{background:#efc16c;color:#102b22;border:0;border-radius:7px;padding:12px 20px;font:600 16px system-ui;cursor:pointer}
+#masuk{max-width:480px;display:grid;gap:16px}#masuk p{margin:0;font-size:14px}#ralat{color:#97301f;font-weight:600}#ralat:empty{display:none}#masuk button{justify-self:start;background:#efc16c;color:#102b22;border:0;border-radius:7px;padding:12px 20px;font:600 16px system-ui;cursor:pointer}
 @media(max-width:800px){nav,header,section,footer{padding-inline:20px}.alat{grid-template-columns:1fr 1fr}.alat label:first-child{grid-column:1/-1}
 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}table,tbody{display:block}tr{display:grid;grid-template-columns:34px 1fr auto;column-gap:8px;padding:12px;border-top:1px solid #e6dcc4}tbody tr:first-child{border:0}td{padding:0;border:0}.bil{grid-row:1/3}.nama{grid-column:2;grid-row:1}.no{grid-column:3;grid-row:1}.kat{grid-column:2;grid-row:2}.yuran{grid-column:3;grid-row:2;text-align:right}}
 </style>
 <nav><a class=logo href="/"><img src="/logo.png" alt="" width=44 height=44>APE</a><a href="/">← Laman utama</a></nav>
-<header><h1>Senarai ahli</h1><p>Ahli Individu dan Ahli Remaja yang telah menerima nombor ahli APE.</p></header>
-<section><div class=alat><label>Cari nama atau no. ahli<input id=cari type=search autocomplete=off placeholder="Contoh: APE00011"></label>
+<header><h1>Senarai ahli</h1><p>Untuk ahli APE sahaja.</p></header>
+<section><form id=masuk><label>Nombor ahli<input name=id required maxlength=20 autocomplete=off autocapitalize=characters spellcheck=false placeholder="APE00001"></label>
+<label>Kod akses peribadi (32 aksara)<input name=kod required maxlength=120 autocomplete=off autocapitalize=off spellcheck=false></label>
+<p>Guna nombor dan kod yang sama seperti Portal Ahli. Hilang kod? Minta urus setia APE menjana kod baharu.</p><p id=ralat role=alert></p><button>Buka senarai ahli</button></form>
+<div id=senarai hidden><div class=alat><label>Cari nama atau no. ahli<input id=cari type=search autocomplete=off placeholder="Contoh: APE00011"></label>
 <label>Kategori<select id=kategori><option value="">Semua</option><option>Individu</option><option>Remaja</option></select></label>
 <label>Susun ikut<select id=susun><option value=no>No. ahli</option><option value=nama>Nama</option><option value=kategori>Kategori ahli</option></select></label></div>
-<p id=kira role=status>Memuatkan senarai…</p><button id=cuba type=button hidden>Cuba lagi</button>
-<table id=jadual hidden><thead><tr><th>Bil.<th>No. ahli<th>Nama ahli<th>Kategori<th>Status yuran</tr></thead><tbody id=isi></tbody></table></section>
+<p id=kira role=status></p>
+<table id=jadual hidden><thead><tr><th>Bil.<th>No. ahli<th>Nama ahli<th>Kategori<th>Status yuran</tr></thead><tbody id=isi></tbody></table></div></section>
 <script src="/atas.js" defer></script>
 <footer>© Aura Panji Emas <a href="/">Laman utama APE</a></footer>
 <script>
@@ -33,13 +36,18 @@ function papar(){
  el('jadual').hidden=!hasil.length
  el('kira').textContent=!ahli.length?'Belum ada ahli berdaftar.':hasil.length?hasil.length+' daripada '+ahli.length+' ahli':'Tiada ahli yang sepadan. Semak ejaan atau pilih semua kategori.'
 }
-async function muat(){
- el('cuba').hidden=true;el('kira').textContent='Memuatkan senarai…'
+async function muat(b){
+ const butang=el('masuk').querySelector('button')
+ butang.disabled=true;el('ralat').textContent=''
  try{
-  const r=await fetch('https://stvosxbkwmkinfauftjj.supabase.co/rest/v1/rpc/ape_senarai_ahli',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_70twad3JAMuzurXyjvjRbw_Gliy8QL9'},body:'{}',cache:'no-store'})
-  if(!r.ok)throw Error(r.status)
-  ahli=await r.json();papar()
- }catch{el('kira').textContent='Senarai ahli tidak dapat dimuatkan.';el('cuba').hidden=false}
+  const r=await fetch('https://stvosxbkwmkinfauftjj.supabase.co/rest/v1/rpc/ape_senarai_ahli',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_70twad3JAMuzurXyjvjRbw_Gliy8QL9'},body:JSON.stringify({b}),cache:'no-store'})
+  if(!r.ok){const x=await r.json().catch(()=>({}));throw Error(x.code!=='P0001'?'':x.message==='Semak kod akses'?'Nombor ahli atau kod akses tidak sepadan. Semak dan cuba lagi.':x.message)}
+  ahli=await r.json();el('masuk').reset();el('masuk').hidden=true;el('senarai').hidden=false;papar()
+ }catch(x){el('ralat').textContent=x instanceof TypeError||!x.message?'Senarai ahli tidak dapat dimuatkan. Cuba lagi sebentar lagi.':x.message}
+ finally{butang.disabled=false}
 }
-el('cari').oninput=el('kategori').onchange=el('susun').onchange=papar;el('cuba').onclick=muat;muat()
+el('cari').oninput=el('kategori').onchange=el('susun').onchange=papar;
+el('masuk').onsubmit=e=>{e.preventDefault();muat(Object.fromEntries(new FormData(e.target)))}
+// Portal Ahli menyerahkan nombor dan kod sekali sahaja, dan ia dipadam sebaik dibaca.
+try{const a=sessionStorage.getItem('ape-senarai');sessionStorage.removeItem('ape-senarai');if(a)muat(JSON.parse(a))}catch{}
 </script></html>
