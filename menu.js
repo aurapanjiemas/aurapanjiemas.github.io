@@ -13,7 +13,7 @@
    ['Senarai Ahli','/senarai-ahli.html']]],
   ['KMT',[
    ['KMTK 2027','/#kmtk'],
-   ['KMT Kedah 2026',[
+   ['KMTKedah 2027',[
     ['Semua maklumat','/kmt-kedah.html'],
     ['Keputusan LIVE','/kmt-kedah.html#keputusan'],
     ['Tentatif','/kmt-kedah.html#tentatif'],
